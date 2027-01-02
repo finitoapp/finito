@@ -27,11 +27,13 @@ import { seedOnboarding } from "./support/onboarding.ts"
 import {
   createPayment,
   enterAmount,
-  enterCashReceived,
   getPaymentIdFromUrl,
   markCashPaid,
   markCashPaidAndSettle,
+  markCashReceivedAndSettle,
+  openReceivedMore,
   openRefundScreen,
+  paidPanel,
   pickRefundChoice,
   prepareIbanPayment,
   refundAction,
@@ -591,8 +593,7 @@ test("tips that belong to employees are left out of the reported sale", async ({
       .getByRole("tab", { name: translate("en", "paymentWait.method.cash") })
       .click()
     // A whole-crown tip: cash hands out only whole crowns (refund/0012).
-    await enterCashReceived(page, "en", "7")
-    await markCashPaidAndSettle(page, "en")
+    await markCashReceivedAndSettle(page, "en", "7")
 
     await expect.poll(lastReportedAmount, eetDeliveryTimeout).toBe("6.00")
   })
@@ -625,8 +626,7 @@ test("a refunded tip reaches EET only while tips belong to the business", async 
       .waitFor()
     const paymentId = getPaymentIdFromUrl(page)
     // A whole-crown tip: cash hands out only whole crowns (refund/0012).
-    await enterCashReceived(page, "en", "7")
-    await markCashPaidAndSettle(page, "en")
+    await markCashReceivedAndSettle(page, "en", "7")
     return paymentId
   }
 
@@ -676,7 +676,12 @@ test("a cash sale is reported as the cash received", async ({ page }) => {
 
   await enableEetWithGeneratedCertificate(page, "en")
 
-  await test.step("78.90 confirmed as prefilled is reported rounded to 79.00", async () => {
+  await test.step("750 confirmed with one press is reported as 750.00", async () => {
+    await takeCashPayment(page, "750")
+    await expect.poll(lastReportedAmount, eetDeliveryTimeout).toBe("750.00")
+  })
+
+  await test.step("78.90 is taken and reported rounded to 79.00", async () => {
     await takeCashPayment(page, "78.9")
     await expect.poll(lastReportedAmount, eetDeliveryTimeout).toBe("79.00")
   })
@@ -688,22 +693,22 @@ test("a cash sale is reported as the cash received", async ({ page }) => {
       .getByRole("tab", { name: translate("en", "paymentWait.method.cash") })
       .click()
     const paymentId = getPaymentIdFromUrl(page)
-    await enterCashReceived(page, "en", "77")
-    await expect(
-      page.getByRole("button", {
-        name: translate("en", "paymentWait.cashPaid.action"),
-      })
-    ).toBeDisabled()
-    await enterCashReceived(page, "en", "80")
+    const { amount, tip, confirm } = await openReceivedMore(page, "en", "cash")
+    await amount.fill("77")
     await expect(
       page.getByText(
-        translate("en", "paymentWait.cashPaid.tip").replace(
+        translate("en", "paymentWait.received.tooLow").replace(
           "{amount}",
-          "CZK 1.00"
+          "CZK 79.00"
         )
       )
     ).toBeVisible()
-    await markCashPaidAndSettle(page, "en")
+    await expect(confirm).toBeDisabled()
+    await amount.fill("80")
+    await expect(tip).toContainText("CZK 1.00")
+    await confirm.click()
+    await expect(paidPanel(page)).toBeVisible()
+    await waitForLocalWriteToSettle(page)
     await expect.poll(lastReportedAmount, eetDeliveryTimeout).toBe("80.00")
 
     await openPaymentDetail(page, paymentId)

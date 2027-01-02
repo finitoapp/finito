@@ -72,6 +72,7 @@ import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import Undo2 from "lucide-react-native/icons/undo-2"
 import X from "lucide-react-native/icons/x"
 import {
+  type ReactNode,
   Suspense,
   useDeferredValue,
   useEffect,
@@ -101,6 +102,7 @@ import { LoadingView } from "../../components/loading-view.tsx"
 import { RouteMessage } from "../../components/route-message.tsx"
 import type { SafeAreaEdge } from "../../components/safe-area-padding.ts"
 import { SafeAreaView } from "../../components/safe-area-view.tsx"
+import { Screen } from "../../components/screen.tsx"
 import { SearchInput } from "../../components/search-input.tsx"
 import {
   Alert,
@@ -234,6 +236,9 @@ export function BillRoute() {
   )
 }
 
+const joinSubtitle = (parts: ReadonlyArray<string | undefined>) =>
+  parts.filter((part) => part !== undefined).join(" · ") || undefined
+
 function BillPage({
   billId,
   initialTableId,
@@ -301,36 +306,42 @@ function BillPage({
         <ActivityIndicator size="large" />
       </YStack>
     )
+  const title =
+    bill === undefined
+      ? t("bill.title")
+      : (bill.label ?? t("bill.list.label", { number: bill.displayNumber }))
+  // A named bill keeps its number in the subtitle (payment/0037).
+  const numberLabel =
+    bill === undefined || bill.label === null
+      ? undefined
+      : t("bill.list.label", { number: bill.displayNumber })
+  const tableId = bill === undefined ? pendingTableId : bill.tableId
+  const tableName = tables.find((table) => table.id === tableId)?.name
+  const subtitle = joinSubtitle([numberLabel, tableName, opened])
+  const header = <FadeHeader title={title} subtitle={subtitle} />
   if (bill !== undefined && billStatus?.status !== "open")
     return billStatus?.hasCancellationCollision ? (
       <BillCancellationCollisionMessage
         billId={billId}
+        header={header}
         currency={bill.currency}
       />
     ) : (
-      <BillMessage billId={billId} message={t("bill.closed")} />
+      <BillMessage billId={billId} header={header} message={t("bill.closed")} />
     )
   if (pendingPaymentIds.length > 0)
-    return <BillLocked paymentIds={pendingPaymentIds} />
+    return <BillLocked header={header} paymentIds={pendingPaymentIds} />
 
   return (
     <BillCart
       billId={billId}
       billExists={bill !== undefined}
-      opened={opened}
-      tableId={bill === undefined ? pendingTableId : bill.tableId}
-      tableName={
-        tables.find(
-          (table) =>
-            table.id === (bill === undefined ? pendingTableId : bill.tableId)
-        )?.name
-      }
+      tableId={tableId}
+      tableName={tableName}
       onTableSeedChange={setPendingTableId}
-      title={
-        bill === undefined
-          ? t("bill.title")
-          : (bill.label ?? t("bill.list.label", { number: bill.displayNumber }))
-      }
+      title={title}
+      subtitle={subtitle}
+      panelSubtitle={joinSubtitle([numberLabel, opened])}
       naming={
         bill === undefined
           ? undefined
@@ -348,18 +359,21 @@ function BillPage({
 
 function BillMessage({
   billId,
+  header,
   message,
 }: {
   readonly billId: BillId
+  readonly header: ReactNode
   readonly message: string
 }) {
   const { t } = useTranslation()
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <Text mt={64} px={24} color="muted-foreground" text="center">
+    <Screen>
+      {header}
+      <Text mt={64} color="muted-foreground" text="center">
         {message}
       </Text>
-      <YStack p="4" gap="2">
+      <YStack gap="2">
         <Button
           size="lg"
           variant="outline"
@@ -373,7 +387,7 @@ function BillMessage({
         />
         <Button size="lg" label={t("paymentWait.back")} onPress={goHome} />
       </YStack>
-    </SafeAreaView>
+    </Screen>
   )
 }
 
@@ -385,9 +399,11 @@ function BillMessage({
  */
 function BillCancellationCollisionMessage({
   billId,
+  header,
   currency,
 }: {
   readonly billId: BillId
+  readonly header: ReactNode
   readonly currency: FiatCurrency
 }) {
   const { t } = useTranslation()
@@ -402,8 +418,9 @@ function BillCancellationCollisionMessage({
   )
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <YStack flex={1} p="4" gap="3" justify="center">
+    <Screen>
+      {header}
+      <YStack flex={1} gap="3" justify="center">
         <Alert variant="warning" icon={TriangleAlert}>
           <AlertTitle>{t("bill.collision.title")}</AlertTitle>
           <AlertDescription>{t("bill.collision.description")}</AlertDescription>
@@ -436,20 +453,23 @@ function BillCancellationCollisionMessage({
         ))}
         <BillCancellationCollisionActions billId={billId} />
       </YStack>
-    </SafeAreaView>
+    </Screen>
   )
 }
 
 function BillLocked({
+  header,
   paymentIds,
 }: {
+  readonly header: ReactNode
   readonly paymentIds: ReadonlyArray<PaymentId>
 }) {
   const { t } = useTranslation()
   const preloadPaymentWait = usePreloadPaymentWait()
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <YStack mt={64} px={24} gap={16} items="center">
+    <Screen>
+      {header}
+      <YStack mt={64} gap={16} items="center">
         <Text color="muted-foreground" text="center">
           {t("bill.locked")}
         </Text>
@@ -477,18 +497,19 @@ function BillLocked({
           ))}
         </YStack>
       </YStack>
-    </SafeAreaView>
+    </Screen>
   )
 }
 
 function BillCart({
   billId,
   billExists,
-  opened,
   tableId,
   tableName,
   onTableSeedChange,
   title,
+  subtitle,
+  panelSubtitle,
   naming,
   currency,
   tipsEnabled,
@@ -500,13 +521,13 @@ function BillCart({
   readonly billId: BillId
   /** Whether `billId`'s row is written yet; until then there is nothing to discard. */
   readonly billExists: boolean
-  /** "Opened at …" once the bill row exists, as web's subtitle. */
-  readonly opened: string | undefined
   readonly tableId: TableId | null
   /** The assigned table's name, when there is one. */
   readonly tableName: string | undefined
   readonly onTableSeedChange: (tableId: TableId | null) => void
   readonly title: string
+  readonly subtitle: string | undefined
+  readonly panelSubtitle: string | undefined
   /** The bill's name and number once its row exists: the title renames it. */
   readonly naming:
     | { readonly label: string | null; readonly displayNumber: number }
@@ -528,11 +549,6 @@ function BillCart({
     naming === undefined
       ? undefined
       : { label: t("bill.rename.open"), onPress: () => setRenaming(true) }
-  // A named bill keeps its number in the subtitle (payment/0037).
-  const numberLabel =
-    naming === undefined || naming.label === null
-      ? undefined
-      : t("bill.list.label", { number: naming.displayNumber })
   // Web's `lg`: the summary moves into a side panel beside the items, on the
   // web and on a wide Android tablet alike.
   const wide = useWideWindow()
@@ -998,11 +1014,7 @@ function BillCart({
               <FadeHeader
                 title={title}
                 titleEdit={titleEdit}
-                subtitle={
-                  [numberLabel, tableName, opened]
-                    .filter((part) => part !== undefined)
-                    .join(" · ") || undefined
-                }
+                subtitle={subtitle}
                 endAddon={
                   <XStack gap={4}>
                     <Button
@@ -1303,16 +1315,14 @@ function BillCart({
                       </Text>
                     </EditableTitle>
                     {/* Only when it opened, as web's: the table button names the table. */}
-                    {opened === undefined ? null : (
+                    {panelSubtitle === undefined ? null : (
                       <Text
                         fontSize={fontSize.sm}
                         lineHeight={fontSize.sm}
                         color="muted-foreground"
                         numberOfLines={1}
                       >
-                        {[numberLabel, opened]
-                          .filter((part) => part !== undefined)
-                          .join(" · ")}
+                        {panelSubtitle}
                       </Text>
                     )}
                   </YStack>

@@ -103,6 +103,7 @@ declare global {
     __e2eMarkSparkPaid?: (paymentId: string) => Promise<void>
     __e2eMarkIbanPaid?: (paymentId: string) => Promise<void>
     __e2eSimulateCancelAfterClaim?: (paymentId: string) => Promise<void>
+    __e2eExpirePayment?: (paymentId: string) => Promise<void>
     __e2eSimulateDuplicateSettlement?: (paymentId: string) => Promise<void>
     __e2eClaimTransferByHand?: (
       paymentId: string,
@@ -454,6 +455,23 @@ export function E2eTestBridge() {
       )
     }
 
+    window.__e2eExpirePayment = async (paymentIdValue) => {
+      await using run = appRun()
+      const { evoluOwner } = run.deps
+      const oneSecondAgo = run.deps.date.now().getTime() - 1000
+
+      await runMutationWithCompletion((options) =>
+        run.deps.evolu.update(
+          "payment",
+          {
+            id: PaymentId.parse(paymentIdValue),
+            expiresAt: TimestampMsSchema.decode(oneSecondAgo),
+          },
+          { ...options, owner: evoluOwner }
+        )
+      )
+    }
+
     window.__e2eSimulateDuplicateSettlement = async (paymentIdValue) => {
       const parsedPaymentId = PaymentId.parse(paymentIdValue)
       await using run = appRun()
@@ -778,6 +796,7 @@ export function E2eTestBridge() {
       delete window.__e2eMarkSparkPaid
       delete window.__e2eMarkIbanPaid
       delete window.__e2eSimulateCancelAfterClaim
+      delete window.__e2eExpirePayment
       delete window.__e2eSimulateDuplicateSettlement
       delete window.__e2eClaimTransferByHand
       delete window.__e2eSimulateBillModifiedDuringPayment

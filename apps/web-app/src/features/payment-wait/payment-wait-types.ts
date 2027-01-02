@@ -66,13 +66,8 @@ export type PaymentMethodOption = PaymentMethodOptionBase &
 
 export interface CashPaymentTabProps {
   readonly amount: NonNegativeInteger
-  readonly tipAmount: NonNegativeInteger
   readonly currency: FiatCurrency
-  readonly canMarkCashPaid: boolean
-  readonly cashPaymentErrorKey: TranslationKey | null
-  readonly cashPaymentPending: boolean
   readonly cashRegisterAccountId: AccountId | null | undefined
-  readonly onMarkCashPaid: (receivedAmount: NonNegativeInteger) => void
 }
 
 export interface CardPaymentTabProps {
@@ -93,12 +88,4 @@ export interface QerkoPaymentTabProps {
   readonly qerkoPendingTransactionId: string | null | undefined
   readonly qerkoUnresolvedTransactionId: string | null | undefined
   readonly qerkoFailureReason: QerkoPaymentFailureReason | null | undefined
-}
-
-export interface IbanPaidTabProps {
-  readonly canMarkIbanPaid: boolean
-  readonly ibanPaymentErrorKey: TranslationKey | null
-  readonly ibanPaymentPending: boolean
-  readonly ibanVariableSymbol: string | null
-  readonly onMarkIbanPaid: () => void
 }

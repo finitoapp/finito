@@ -1,0 +1,81 @@
+appId: ${APP_ID}
+tags: [payment-received]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/open-payment.yaml
+    env:
+      AMOUNT: "750"
+      METHOD: cash
+- runFlow:
+    file: ../../subflows/received-more.yaml
+    env:
+      METHOD: cash
+      VALUE: "800"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["dialog.close"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["paymentWait.cashReceived.confirm"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.cashReceived.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentWait.cashReceived.confirm"]}
+    timeout: 10000
+- assertVisible: CZK.0
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["dialog.close"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["paymentWait.cashReceived.confirm"]}
+    timeout: 10000
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
+- assertVisible: .*CZK.750.*
+- assertNotVisible: .*CZK.800.*
+- runFlow:
+    file: ../../subflows/open-payment.yaml
+    env:
+      AMOUNT: "750"
+      METHOD: iban
+- runFlow:
+    file: ../../subflows/received-more.yaml
+    env:
+      METHOD: iban
+      VALUE: "800"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["dialog.close"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["paymentWait.ibanReceived.confirm"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.ibanPaid.action"]}
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 15000
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
+- assertVisible: .*CZK.750.*
+- assertNotVisible: .*CZK.800.*

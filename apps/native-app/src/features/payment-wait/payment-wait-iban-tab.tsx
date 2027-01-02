@@ -6,15 +6,13 @@ import { activeMonetaPluginsQuery } from "@payky/core/modules/moneta-plugin/mone
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { czechIbanToBban } from "@payky/core/modules/shared/iban-utils"
 import { router } from "expo-router"
-import Check from "lucide-react-native/icons/check"
-import Ellipsis from "lucide-react-native/icons/ellipsis"
+import Info from "lucide-react-native/icons/info"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
-import { ActivityIndicator, useWindowDimensions } from "react-native"
+import { ActivityIndicator } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { CopyableQrCode } from "../../components/copyable-qr-code.tsx"
 import { DetailRow } from "../../components/detail-row.tsx"
-import { screenPaddingX } from "../../components/screen.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
   Dialog,
@@ -25,7 +23,8 @@ import {
 import { Icon } from "../../components/ui/icon.tsx"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { fontSize, fontWeight, maxWidth, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, maxWidth, radius } from "../../theme/tokens.ts"
+import { PaymentBox, PaymentBoxPreparing } from "./payment-wait-box.tsx"
 import { useMonetaPaymentWatch } from "./use-moneta-payment-watch.ts"
 
 interface MonetaPaymentWatchProps {
@@ -91,42 +90,12 @@ function BankWatchWarning({
   )
 }
 
-/** The smallest the QR gets before the screen scrolls instead. */
-const minQrSide = 240
-
 /**
- * The bank QR as wide as the screen, or only as high as the screen has left
- * for it, so the buttons under it stay on a small display (design/0022).
- * The layout alone sizes it: the row grows from `minQrSide` up to its own
- * width, and the QR is as wide as the row is high. The smallest side is a
- * `minH`, since Yoga ignores a `flexBasis` in a scroll's content.
- */
-function FittedQrCode({ value }: { readonly value: string }) {
-  const { width } = useWindowDimensions()
-  return (
-    <XStack
-      w="100%"
-      grow={1}
-      flexBasis={0}
-      minH={minQrSide}
-      maxH={Math.min(width, maxWidth.xl) - 2 * screenPaddingX}
-      justify="center"
-      items="stretch"
-    >
-      <CopyableQrCode value={value} fitHeight />
-    </XStack>
-  )
-}
-
-/**
- * The bank QR and the manual "paid" action, as web's `IbanPaymentTab`, but
- * pared down for the counter: the QR in the account's default format alone
- * (`ibanDefaultQrFormat`, no format switch), "I received the transfer" as
- * the main button and "⋯" beside it, a dialog with the transfer's details
- * (variable symbol, account, recipient) and the cancel action, which the
- * page then leaves out. With a FIO or MONETA token on the account the bank
- * reports the transfer by itself: the dialog says the app is waiting for
- * it, and the page speaks only when that check fails (design/0022).
+ * The bank QR, pared down for the counter: the QR in the account's default
+ * format alone (`ibanDefaultQrFormat`, no format switch).
+ * With a FIO or MONETA token on the account the bank reports the transfer
+ * by itself: the details say the app is waiting for it, and the page speaks
+ * only when that check fails (design/0022).
  */
 export function IbanPaymentTab({
   paymentId,
@@ -137,92 +106,79 @@ export function IbanPaymentTab({
   iban,
   recipient,
   variableSymbol,
-  preparing,
-  canMarkPaid,
-  pending,
-  errorKey,
-  onMarkPaid,
-  cancelPending,
-  onCancel,
 }: {
   readonly qrPayload: string | null
-  readonly iban: string
+  readonly iban: string | null
   /** Whom the transfer goes to: the profile name, as the QR names it. */
   readonly recipient: string | null
   readonly variableSymbol: string | null
-  readonly preparing: boolean
-  readonly canMarkPaid: boolean
-  readonly pending: boolean
-  readonly errorKey: TranslationKey | null
-  readonly onMarkPaid: () => void
-  readonly cancelPending: boolean
-  readonly onCancel: () => void
 } & MonetaPaymentWatchProps) {
   const { t } = useTranslation()
-  const [detailsOpen, setDetailsOpen] = useState(false)
   const bankWatch = useBankWatch({ paymentId, accountId, createdAt, payable })
+
+  return (
+    <YStack w="100%" grow={1} gap={12} items="center">
+      {qrPayload === null ? (
+        <PaymentBoxPreparing label={t("paymentWait.preparing.iban")} />
+      ) : (
+        <PaymentBox>
+          <YStack
+            flex={1}
+            items="center"
+            rounded={radius.xl}
+            bg="card"
+            overflow="hidden"
+            {...edge("block")}
+          >
+            <CopyableQrCode value={qrPayload} fill />
+            {iban === null ? null : (
+              <TransferDetailsAction
+                iban={iban}
+                recipient={recipient}
+                variableSymbol={variableSymbol}
+                waitingForBank={bankWatch.waiting}
+              />
+            )}
+          </YStack>
+        </PaymentBox>
+      )}
+      {bankWatch.warningKey === null ? null : (
+        <BankWatchWarning warningKey={bankWatch.warningKey} />
+      )}
+    </YStack>
+  )
+}
+
+function TransferDetailsAction({
+  iban,
+  recipient,
+  variableSymbol,
+  waitingForBank,
+}: {
+  readonly iban: string
+  readonly recipient: string | null
+  readonly variableSymbol: string | null
+  readonly waitingForBank: boolean
+}) {
+  const { t } = useTranslation()
+  const [detailsOpen, setDetailsOpen] = useState(false)
   // A Czech account reads as its number/bank code, as the customer types it.
   const czechAccount = czechIbanToBban(iban)
 
   return (
-    <YStack w="100%" grow={1} gap={12} items="center">
-      {qrPayload !== null ? (
-        <FittedQrCode value={qrPayload} />
-      ) : preparing ? (
-        <XStack items="center" gap={8}>
-          <ActivityIndicator />
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            color="muted-foreground"
-          >
-            {t("paymentWait.preparing.iban")}
-          </Text>
-        </XStack>
-      ) : null}
-      {bankWatch.warningKey === null ? null : (
-        <BankWatchWarning warningKey={bankWatch.warningKey} />
-      )}
-      <XStack w="100%" maxW={maxWidth.md} gap={8}>
-        <Button
-          flex={1}
-          size="lg"
-          iconStart={Check}
-          label={
-            pending
-              ? t("paymentWait.ibanPaid.pending")
-              : t("paymentWait.ibanPaid.action")
-          }
-          pending={pending}
-          disabled={!canMarkPaid || cancelPending}
-          onPress={onMarkPaid}
-        />
-        <Button
-          size="icon-lg"
-          variant="secondary"
-          rounded={shape.control}
-          iconStart={Ellipsis}
-          aria-label={t("paymentWait.ibanDetails.more")}
-          onPress={() => setDetailsOpen(true)}
-        />
-      </XStack>
-      {errorKey === null ? null : (
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          fontWeight={fontWeight.medium}
-          color="destructive"
-          role="alert"
-        >
-          {t(errorKey)}
-        </Text>
-      )}
+    <>
+      <Button
+        variant="link"
+        iconStart={Info}
+        label={t("paymentWait.ibanDetails.more")}
+        onPress={() => setDetailsOpen(true)}
+      />
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
         <DialogContent closeLabel={t("dialog.close")}>
           <DialogHeader>
             <DialogTitle>{t("paymentWait.ibanDetails.title")}</DialogTitle>
           </DialogHeader>
-          {bankWatch.waiting ? (
+          {waitingForBank ? (
             <XStack items="center" gap={8} testID="payment-bank-watch">
               <ActivityIndicator size="small" />
               <Text
@@ -261,19 +217,8 @@ export function IbanPaymentTab({
               />
             )}
           </YStack>
-          <Button
-            variant="secondary"
-            label={t("paymentWait.cancel")}
-            pending={cancelPending}
-            disabled={pending}
-            onPress={() => {
-              // Closed first: cancelling may ask for the PIN in a dialog of its own.
-              setDetailsOpen(false)
-              onCancel()
-            }}
-          />
         </DialogContent>
       </Dialog>
-    </YStack>
+    </>
   )
 }

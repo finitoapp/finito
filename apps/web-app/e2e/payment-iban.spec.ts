@@ -1,6 +1,15 @@
+import { switchTipsOff } from "./support/bill.ts"
 import { expect, test } from "./support/fixtures.ts"
 import { translate } from "./support/i18n.ts"
-import { createPayment, markIbanPaid } from "./support/payment.ts"
+import { seedOnboarding } from "./support/onboarding.ts"
+import {
+  createPayment,
+  getPaymentIdFromUrl,
+  markIbanPaid,
+  openPaidPayment,
+  openReceivedMore,
+  prepareIbanPayment,
+} from "./support/payment.ts"
 
 test("pay with IBAN: renders a scannable bank QR in either format, then simulate the incoming payment", async ({
   seededPage: page,
@@ -115,6 +124,92 @@ test("pay with IBAN: bank details stay hidden until toggled, show the IBAN group
       page
         .getByTestId("payment-paid-panel")
         .getByText(translate("en", "paymentWait.paid"))
+    ).toBeVisible()
+  })
+})
+
+test("pay with IBAN: a larger transfer is confirmed with its extra as the tip", async ({
+  page,
+}) => {
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+
+  await test.step("switch tips off", async () => {
+    await switchTipsOff(page, "en")
+    await page.goto("/", { waitUntil: "domcontentloaded" })
+  })
+
+  await createPayment(page, "en", "750")
+  await prepareIbanPayment(page, "en")
+  const paymentId = getPaymentIdFromUrl(page)
+  const { amount, tip, confirm } = await openReceivedMore(
+    page,
+    "en",
+    "transfer"
+  )
+
+  await test.step("less than the charge is refused", async () => {
+    await amount.fill("700")
+    await expect(
+      page.getByText(
+        translate("en", "paymentWait.received.tooLow").replace(
+          "{amount}",
+          "CZK 750.00"
+        )
+      )
+    ).toBeVisible()
+    await expect(confirm).toBeDisabled()
+  })
+
+  await test.step("an unusually large tip is asked about", async () => {
+    await amount.fill("8000")
+    await confirm.click()
+    await page
+      .getByRole("button", {
+        name: translate("en", "paymentTip.staff.confirm.cancel"),
+      })
+      .click()
+    await expect(amount).toHaveValue("8000")
+  })
+
+  await test.step("the tip is named and recorded", async () => {
+    await amount.fill("800")
+    await expect(tip).toContainText("CZK 50.00")
+    await confirm.click()
+    await openPaidPayment(page, "en", paymentId)
+    await expect(page.getByText("CZK 800.00").first()).toBeVisible()
+    await expect(page.getByText("CZK 50.00").first()).toBeVisible()
+  })
+})
+
+test("pay with IBAN: an unusually large tip staff insist on is recorded", async ({
+  page,
+}) => {
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await createPayment(page, "en", "750")
+  await prepareIbanPayment(page, "en")
+  const paymentId = getPaymentIdFromUrl(page)
+
+  await test.step("a tip of 250 is asked about and agreed to", async () => {
+    const { amount, confirm, agreeToLargeTip } = await openReceivedMore(
+      page,
+      "en",
+      "transfer"
+    )
+    await amount.fill("1000")
+    await confirm.click()
+    await agreeToLargeTip.click()
+  })
+
+  await test.step("the tip of 250 is recorded", async () => {
+    await openPaidPayment(page, "en", paymentId)
+    await expect(page.getByText("CZK 1,000.00").first()).toBeVisible()
+    await expect(
+      page.getByText(
+        translate("en", "paymentDetail.tipIncluded").replace(
+          "{amount}",
+          "CZK 250.00"
+        )
+      )
     ).toBeVisible()
   })
 })

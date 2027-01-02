@@ -37,13 +37,18 @@ test("the bank QR takes the height left on the screen", () => {
   expect(source("payment-wait-page.tsx")).toMatch(
     /<YStack grow=\{1\}[^>]*mt=\{underBarTitle\}/u
   )
-  const iban = source("payment-wait-iban-tab.tsx")
-  expect(iban).toMatch(
-    /<YStack w="100%" grow=\{1\}[^>]*>\s*\{qrPayload !== null \? \(\s*<FittedQrCode/u
+  expect(source("payment-wait-iban-tab.tsx")).toMatch(
+    /<YStack w="100%" grow=\{1\}[^>]*>\s*\{qrPayload === null \? \(\s*<PaymentBoxPreparing [^>]*\/>\s*\) : \(\s*<PaymentBox>/u
   )
-  expect(iban).toMatch(
-    /grow=\{1\}\s*flexBasis=\{0\}\s*minH=\{minQrSide\}\s*maxH=/u
+  expect(source("payment-wait-box.tsx")).toMatch(
+    /minH = smallestBoxHeight,[\s\S]*grow=\{1\}\s*minH=\{minH\}\s*maxH=/u
   )
+})
+
+test("a box without a QR gives way further than one with it", () => {
+  const box = source("payment-wait-box.tsx")
+  expect(box).toContain("<PaymentBox minH={smallestCardHeight}>")
+  expect(box).toContain("const smallestCardHeight = 160")
 })
 
 test("the page itself speaks of the bank's check only to warn", () => {
@@ -51,5 +56,5 @@ test("the page itself speaks of the bank's check only to warn", () => {
     "<Dialog open"
   )
   expect(page).toContain("<BankWatchWarning")
-  expect(dialog).toContain("bankWatch.waiting ?")
+  expect(dialog).toContain("waitingForBank ?")
 })

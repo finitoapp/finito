@@ -10,6 +10,11 @@ tags: [bill]
       ROUTE: bill?billId=${output.billId}
       TEXT: ${output.t["bill.collision.title"]}
 - runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
+- assertVisible: '${output.tv("bill.list.label", { number: "\\d+" })}'
+- runFlow:
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["bill.collision.markClosed"]}
@@ -17,3 +22,8 @@ tags: [bill]
     notVisible: ${output.t["bill.collision.title"]}
     timeout: 15000
 - assertVisible: ${output.t["bill.closed"]}
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
+- assertVisible: '${output.tv("bill.list.label", { number: "\\d+" })}'

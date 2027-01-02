@@ -148,6 +148,7 @@ import {
   createSwitchioAttemptOtherDeviceError,
   createSwitchioAttemptUnresolvedError,
   createSwitchioRestoredResultUnmatchedError,
+  createTransferReceivedBelowChargeError,
   type KeypadTileStaleError,
   type MarkPaymentPaidCardError,
   type MarkPaymentPaidCashError,
@@ -186,6 +187,7 @@ import { createVariableSymbolFromSerialNumber } from "./payment-symbol-utils.ts"
 import {
   calculatePaymentAmounts,
   calculatePaymentBaseAmount,
+  calculateTransferTipAmount,
 } from "./payment-tip-utils.ts"
 import type { PaymentAccountKind, PaymentId } from "./payment-types.ts"
 
@@ -769,13 +771,15 @@ interface RecordPaymentPaidInput extends MarkPaymentPaidInput {
    */
   readonly chargedAmount?: NonNegativeInteger
   /**
-   * The tip the outside system charged on top of the payment's goods, when
-   * it takes the place of the payment's own `tipAmount` (payment/0018): a
-   * Qerko payment whose customer tipped in Qerko (qerko/0015). Different
-   * from `tipAmount`, it rewrites the payment to that tip and its amount to
-   * the goods plus that tip, in the batch that records the money, and the
-   * bill's closing is judged on the payment as rewritten. The goods never
-   * change.
+   * The tip charged on top of the payment's goods, when it takes the place of
+   * the payment's own `tipAmount` (payment/0018): a Qerko payment whose
+   * customer tipped in Qerko (qerko/0015), or a transfer staff confirm by hand
+   * (payment/0050). Different from `tipAmount`, it
+   * rewrites the payment to that tip and its amount to the goods plus that
+   * tip, in the batch that records the money, and the bill's closing is
+   * judged on the payment as rewritten. The goods never change. Staff's is
+   * written even when equal: another device may have confirmed another
+   * amount this one has not seen.
    */
   readonly chargedTipAmount?: NonNegativeInteger
 }
@@ -872,17 +876,19 @@ const writePaymentPaid =
     readonly payment: PaymentRow
   }): Task<PaymentId, never, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
+    const rewritesPayment =
+      chargedTipAmount !== undefined &&
+      (source === "manual" || chargedTipAmount !== payment.tipAmount)
     // The payment as this batch leaves it: its own tip replaced by the one
     // charged, the goods kept (payment/0018).
-    const revision =
-      chargedTipAmount === undefined || chargedTipAmount === payment.tipAmount
-        ? null
-        : {
-            amount: NonNegativeInteger(
-              calculatePaymentBaseAmount(payment) + chargedTipAmount
-            ),
-            tipAmount: chargedTipAmount,
-          }
+    const revision = rewritesPayment
+      ? {
+          amount: NonNegativeInteger(
+            calculatePaymentBaseAmount(payment) + chargedTipAmount
+          ),
+          tipAmount: chargedTipAmount,
+        }
+      : null
 
     const transactionKey = { accountKind, paymentId, accountId }
     const ownTransactionId =
@@ -1070,11 +1076,16 @@ export const markPaymentPaidCash =
  * Manual counterpart to the Fio-plugin auto-settlement: staff confirming
  * they've checked their bank and the transfer for this payment arrived,
  * since the auto-detection sync job only runs in the native app.
+ * `receivedAmount`, when given, must cover the charge; what it brings above
+ * the goods becomes the payment's tip (payment/0050).
  */
 export const markPaymentPaidIban =
-  (
-    input: MarkPaymentPaidInput
-  ): Task<
+  ({
+    receivedAmount,
+    ...input
+  }: MarkPaymentPaidInput & {
+    readonly receivedAmount?: NonNegativeInteger
+  }): Task<
     PaymentId,
     MarkPaymentPaidIbanError,
     EvoluDep & EvoluOwnerDep & DateDep
@@ -1083,8 +1094,19 @@ export const markPaymentPaidIban =
     const paymentResult = await run(loadUncanceledPayment(input.paymentId))
     if (!paymentResult.ok) return paymentResult
 
-    // The sync may claim the payment while staff are confirming it: that is
-    // the transfer they mean, and it is counted already (payment/0047).
+    const { amount } = paymentResult.value
+    if (receivedAmount !== undefined && receivedAmount < amount) {
+      return err(
+        createTransferReceivedBelowChargeError({
+          receivedAmount,
+          leastReceivedAmount: amount,
+        })
+      )
+    }
+
+    // The sync may claim the payment while staff are confirming it, or a
+    // larger transfer be paired by hand: that is the transfer they mean, and
+    // it is counted already (payment/0047).
     const claims = await run.deps.evolu.loadQuery(
       paymentReconciliationsQuery(input.paymentId)
     )
@@ -1093,7 +1115,8 @@ export const markPaymentPaidIban =
         (claim) =>
           claim.bankReference !== null &&
           claim.accountId === input.accountId &&
-          claim.transactionAmount === paymentResult.value.amount
+          (claim.transactionAmount === amount ||
+            claim.transactionAmount === receivedAmount)
       )
     )
       return ok(input.paymentId)
@@ -1105,6 +1128,10 @@ export const markPaymentPaidIban =
         source: "manual",
         accountQuery: ibanAccountByIdQuery,
         notFoundError: createIbanAccountNotFoundError({ id: input.accountId }),
+        chargedTipAmount: calculateTransferTipAmount({
+          ...paymentResult.value,
+          receivedAmount: receivedAmount ?? amount,
+        }),
       })
     )
   }

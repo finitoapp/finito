@@ -334,7 +334,8 @@ export const settleByCard = async (
 /** Confirms a payment by hand as paid by a bank transfer. */
 export const confirmTransferByHand = async (
   context: EetTestContext,
-  paymentId: PaymentId
+  paymentId: PaymentId,
+  receivedAmount?: number
 ): Promise<void> => {
   await using run = testCreateRun(context.deps)
   const accountId = await run.ok(
@@ -346,7 +347,15 @@ export const confirmTransferByHand = async (
   )
   if (accountId === null) throw new Error("No fiat bank account was saved.")
   await run.orThrow(
-    markPaymentPaidIban({ paymentId, accountId, deviceId: context.deviceId })
+    markPaymentPaidIban({
+      paymentId,
+      accountId,
+      deviceId: context.deviceId,
+      receivedAmount:
+        receivedAmount === undefined
+          ? undefined
+          : NonNegativeInteger(receivedAmount),
+    })
   )
 }
 

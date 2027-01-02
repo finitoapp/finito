@@ -1,0 +1,51 @@
+appId: ${APP_ID}
+tags: [payment-received]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/open-payment.yaml
+    env:
+      AMOUNT: "750"
+      METHOD: cash
+- extendedWaitUntil:
+    visible: ${output.t["paymentWait.cashPaid.prompt"]}
+    timeout: 15000
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: expirePayment
+      QUERY: paymentId=${output.paymentId}
+- runFlow: ../../subflows/reopen-payment.yaml
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- runFlow:
+    file: ../../subflows/open-payment.yaml
+    env:
+      AMOUNT: "750"
+      METHOD: iban
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.copyQr"]}
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: expirePayment
+      QUERY: paymentId=${output.paymentId}
+- runFlow: ../../subflows/reopen-payment.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.method.iban"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.ibanPaid.action"]}
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 15000

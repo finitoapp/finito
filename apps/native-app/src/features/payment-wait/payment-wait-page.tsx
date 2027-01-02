@@ -59,12 +59,14 @@ import {
 import { derivePaymentStatus } from "@payky/core/modules/payment/payment-status-utils"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { qerkoPluginQuery } from "@payky/core/modules/qerko-plugin/qerko-plugin-queries"
-import { Integer } from "@payky/core/modules/shared/schema"
+import {
+  Integer,
+  type NonNegativeInteger,
+} from "@payky/core/modules/shared/schema"
 import { router, useLocalSearchParams } from "expo-router"
 import { useAtomValue } from "jotai"
 import Banknote from "lucide-react-native/icons/banknote"
 import Bitcoin from "lucide-react-native/icons/bitcoin"
-import Check from "lucide-react-native/icons/check"
 import CreditCard from "lucide-react-native/icons/credit-card"
 import Landmark from "lucide-react-native/icons/landmark"
 import Nfc from "lucide-react-native/icons/nfc"
@@ -110,12 +112,18 @@ import { control, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { satsAmountParts, useBitcoinUnit } from "../shared/bitcoin-amount.tsx"
 import { Paid } from "./paid-screen.tsx"
 import { BoltCardReader } from "./payment-wait-bolt-card.tsx"
+import { PaymentBoxCard, PaymentBoxPreparing } from "./payment-wait-box.tsx"
 import { CardAutoLaunch, CardPaymentTab } from "./payment-wait-card-tab.tsx"
+import { CashPaymentTab } from "./payment-wait-cash-tab.tsx"
 import { CashuPaymentTab } from "./payment-wait-cashu-tab.tsx"
 import { IbanPaymentTab } from "./payment-wait-iban-tab.tsx"
 import { LightningAddressPaymentTab } from "./payment-wait-lightning-address-tab.tsx"
 import { QerkoPaymentTab as QerkoQrPaymentTab } from "./payment-wait-qerko-payment-tab.tsx"
 import { QerkoPaymentTab } from "./payment-wait-qerko-tab.tsx"
+import {
+  PaymentActions,
+  ReceivedMoneyActions,
+} from "./payment-wait-received-money.tsx"
 import { useAwaitedPaymentSignal } from "./use-awaited-payment-signal.ts"
 
 // Spark/Lightning (with a Bolt Card tap under the QR), cash, bank transfer,
@@ -167,6 +175,8 @@ const preparingKeys = {
   qerkoPayment: "paymentWait.preparing.qerkoPayment",
   lightningAddress: "paymentWait.preparing.lightningAddress",
 } satisfies Record<MethodId, TranslationKey>
+
+const drawsPaymentBox = (id: MethodId) => id === "cash" || id === "iban"
 
 /**
  * Where a tab's content stands while its first read loads: the QR's square,
@@ -291,9 +301,9 @@ function PaymentWaitRequest({
     qerkoPaymentAttemptsByPaymentIdQuery(paymentId)
   ).data
   const nostrPubkey = useNostrIdentity().pubkey
-  const [errorKey, setErrorKey] = useState<TranslationKey | null>(null)
+  const [cashErrorKey, setCashErrorKey] = useState<TranslationKey | null>(null)
   const [ibanErrorKey, setIbanErrorKey] = useState<TranslationKey | null>(null)
-  const [markPending, setMarkPending] = useState(false)
+  const [cashPending, setCashPending] = useState(false)
   const [ibanPending, setIbanPending] = useState(false)
   const [cancelPending, setCancelPending] = useState(false)
   const [newQuotePending, setNewQuotePending] = useState(false)
@@ -473,6 +483,11 @@ function PaymentWaitRequest({
   // The Spark sync job signals the record before Evolu commits it, so Paid
   // shows without waiting for the commit and this screen's queries.
   const recorded = useAwaitedPaymentSignal(payment, status === "pending")
+  const isUnsettledRef = useRef(false)
+  useEffect(() => {
+    isUnsettledRef.current =
+      (status === "pending" || status === "expired") && !recorded
+  }, [status, recorded])
   useScreenWakeLock(status === "pending")
   // The payment screen serves only an open payment (access/0008): opened on a
   // paid or canceled one (a typed link, Back) it hands it to its activity
@@ -657,9 +672,8 @@ function PaymentWaitRequest({
     return <RouteMessage>{t("paymentWait.canceled")}</RouteMessage>
 
   const cashRegisterAccountId = payment.cashRegisterAccountId
-  // Cash takes the charge rounded; anything more is a tip, which is changed
-  // on its own screen (payment/0049).
-  const receivedAmount = roundCashAmount({
+  // Cash takes the charge rounded (payment/0049).
+  const cashAmount = roundCashAmount({
     amount: payment.amount,
     currency: payment.currency,
   })
@@ -670,18 +684,17 @@ function PaymentWaitRequest({
   const cashuQuoteExpiresAt = payment.cashuQuoteExpiresAt ?? null
   const ibanAccountId = payment.ibanAccountId
   const canMarkIbanPaid = ibanAccountId !== null && ibanAccountId !== undefined
-  const preparing =
-    active !== undefined && !prepared && preparationStatus?.status !== "failed"
 
-  const markPaid = async () => {
+  const markCashPaid = async (receivedAmount: NonNegativeInteger) => {
     if (busyRef.current) return
     if (cashRegisterAccountId === null || cashRegisterAccountId === undefined)
       return
     busyRef.current = true
     try {
       if (!(await require("confirm", "access.action.markCashPaid"))) return
-      setErrorKey(null)
-      setMarkPending(true)
+      if (!isUnsettledRef.current) return
+      setCashErrorKey(null)
+      setCashPending(true)
       // A refused settle shows inline; `runToast` only catches the unexpected.
       await runToast(async (run) => {
         const result = await run(
@@ -694,11 +707,11 @@ function PaymentWaitRequest({
         )
         if (!result.ok) {
           nativeConsole.error("Failed to mark cash payment paid", result.error)
-          setErrorKey(markCashPaidErrorKeys[result.error.type])
+          setCashErrorKey(markCashPaidErrorKeys[result.error.type])
         }
       })
     } finally {
-      setMarkPending(false)
+      setCashPending(false)
       busyRef.current = false
     }
   }
@@ -860,12 +873,13 @@ function PaymentWaitRequest({
     }
   }
 
-  const markIbanPaid = async () => {
+  const markIbanPaid = async (receivedAmount: NonNegativeInteger) => {
     if (busyRef.current) return
     if (ibanAccountId === null || ibanAccountId === undefined) return
     busyRef.current = true
     try {
       if (!(await require("confirm", "access.action.markIbanPaid"))) return
+      if (!isUnsettledRef.current) return
       setIbanErrorKey(null)
       setIbanPending(true)
       await runToast(async (run) => {
@@ -874,6 +888,7 @@ function PaymentWaitRequest({
             paymentId,
             accountId: ibanAccountId,
             deviceId,
+            receivedAmount,
           })
         )
         if (!result.ok) {
@@ -991,7 +1006,7 @@ function PaymentWaitRequest({
       ? satsAmountParts(sats, locale, t)
       : formatMoneyParts(
           {
-            value: inCash ? receivedAmount : payment.amount,
+            value: inCash ? cashAmount : payment.amount,
             currency: payment.currency,
           },
           locale
@@ -1001,7 +1016,7 @@ function PaymentWaitRequest({
   // (payment/0043), as the payment will say once paid.
   const tipAmount = deriveReceivedTipAmount({
     ...payment,
-    cashReceivedAmount: inCash ? receivedAmount : null,
+    cashReceivedAmount: inCash ? cashAmount : null,
   })
   const tipIncluded =
     tipAmount === 0
@@ -1074,7 +1089,7 @@ function PaymentWaitRequest({
           onNewQuote={() => void requestNewQuote()}
         />
       </YStack>
-    ) : id === "iban" && ibanNumber !== null ? (
+    ) : id === "iban" ? (
       <IbanPaymentTab
         paymentId={paymentId}
         accountId={accountId}
@@ -1084,13 +1099,6 @@ function PaymentWaitRequest({
         iban={ibanNumber}
         recipient={publicName ?? ibanName}
         variableSymbol={payment.variableSymbol}
-        preparing={preparing}
-        canMarkPaid={canMarkIbanPaid}
-        pending={ibanPending}
-        errorKey={ibanErrorKey}
-        onMarkPaid={() => void markIbanPaid()}
-        cancelPending={cancelPending}
-        onCancel={() => void cancel()}
       />
     ) : id === "qerkoPayment" ? (
       <QerkoQrPaymentTab
@@ -1135,71 +1143,85 @@ function PaymentWaitRequest({
         markErrorKey={cardManualErrorKey}
       />
     ) : (
-      <YStack w="100%" items="center" gap={12} py={16}>
-        {preparing ? (
-          <XStack items="center" gap={8}>
-            <ActivityIndicator />
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-            >
-              {t("paymentWait.preparing.cash")}
-            </Text>
-          </XStack>
-        ) : null}
-        <Text
-          fontSize={fontSize.lg}
-          lineHeight={fontSize.lg}
-          fontWeight={fontWeight.semibold}
-          text="center"
-        >
-          {t("paymentWait.cashPaid.prompt")}
-        </Text>
-        <Button
-          size="lg"
-          h={control.lg}
-          px={32}
-          iconStart={Check}
-          label={
-            markPending
-              ? t("paymentWait.cashPaid.pending")
-              : t("paymentWait.cashPaid.action")
-          }
-          pending={markPending}
-          disabled={!canMarkCashPaid}
-          onPress={() => void markPaid()}
-        />
-        {errorKey === null ? null : (
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.medium}
-            color="destructive"
-            role="alert"
-          >
-            {t(errorKey)}
-          </Text>
-        )}
-        {canMarkCashPaid ? null : (
-          <Text
-            maxW={288}
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            color="muted-foreground"
-            text="center"
-          >
-            {t("paymentWait.cashPaid.unavailable")}
-          </Text>
-        )}
-      </YStack>
+      <CashPaymentTab
+        hasRegister={canMarkCashPaid}
+        payable={status === "pending"}
+      />
     )
 
+  const isSettling =
+    cashPending || ibanPending || cardPending || cardManualPending
+  const cancelButton = (
+    <Button
+      size="lg"
+      variant="secondary"
+      iconStart={X}
+      label={t("paymentWait.cancel")}
+      pending={cancelPending}
+      disabled={isSettling}
+      onPress={() => void cancel()}
+    />
+  )
+  const manualConfirmation =
+    active?.id === "cash"
+      ? {
+          method: "cash" as const,
+          canConfirm: canMarkCashPaid,
+          pending: cashPending,
+          errorKey: cashErrorKey,
+          onConfirm: markCashPaid,
+        }
+      : active?.id === "iban"
+        ? {
+            method: "transfer" as const,
+            canConfirm: canMarkIbanPaid,
+            pending: ibanPending,
+            errorKey: ibanErrorKey,
+            onConfirm: markIbanPaid,
+          }
+        : undefined
+  const prepareFailed = preparationStatus?.status === "failed"
+  const prepareFailure = (
+    <YStack gap={12} items="center">
+      <Text
+        maxW={288}
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.medium}
+        color="destructive"
+        text="center"
+      >
+        {t("paymentWait.prepareError")}
+      </Text>
+      <Button
+        variant="outline"
+        label={t("paymentWait.prepareRetry")}
+        onPress={retryPreparation}
+      />
+    </YStack>
+  )
+
   return (
-    <Screen>
+    <Screen
+      footer={
+        manualConfirmation === undefined ? (
+          <PaymentActions>{cancelButton}</PaymentActions>
+        ) : (
+          <ReceivedMoneyActions
+            {...manualConfirmation}
+            amount={payment.amount}
+            tipAmount={payment.tipAmount}
+            currency={payment.currency}
+            cancelPending={cancelPending}
+          >
+            {cancelButton}
+          </ReceivedMoneyActions>
+        )
+      }
+    >
       <FadeHeader title={t("paymentWait.pay")} />
       {/* Fills the screen, for the bank QR to take what is left of it. */}
-      <YStack grow={1} items="center" gap={20} mt={underBarTitle}>
+      <YStack grow={1} items="center" gap={12} mt={underBarTitle}>
         <YStack items="center" gap={8}>
           {/* One unit at a time: the shop's money, and for a bitcoin method
               sats once the amount is tapped (`bitcoinUnitAtom`). */}
@@ -1212,7 +1234,7 @@ function PaymentWaitRequest({
             pressLabel={sats === null ? undefined : bitcoinUnit.switchLabel}
             testID="payment-amount"
           />
-          {inCash && receivedAmount !== payment.amount ? (
+          {inCash && cashAmount !== payment.amount ? (
             <Text
               fontSize={fontSize.sm}
               lineHeight={fontSize.sm}
@@ -1224,23 +1246,15 @@ function PaymentWaitRequest({
             </Text>
           ) : null}
           {settings?.tipsEnabled !== sqliteTrue ? null : (
-            <YStack pt={8}>
-              <Button
-                variant="outline"
-                rounded={shape.pill}
-                {...(tipIncluded === null
-                  ? { iconStart: Plus, label: t("paymentWait.tip.add") }
-                  : { iconEnd: Pencil, label: tipIncluded })}
-                disabled={
-                  tipLocked ||
-                  markPending ||
-                  ibanPending ||
-                  cardManualPending ||
-                  cancelPending
-                }
-                onPress={changeTip}
-              />
-            </YStack>
+            <Button
+              variant="outline"
+              rounded={shape.pill}
+              {...(tipIncluded === null
+                ? { iconStart: Plus, label: t("paymentWait.tip.add") }
+                : { iconEnd: Pencil, label: tipIncluded })}
+              disabled={tipLocked || isSettling || cancelPending}
+              onPress={changeTip}
+            />
           )}
         </YStack>
 
@@ -1319,24 +1333,12 @@ function PaymentWaitRequest({
           </Text>
         ) : null}
 
-        {active !== undefined && preparationStatus?.status === "failed" ? (
-          <YStack gap={12} items="center">
-            <Text
-              maxW={288}
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              fontWeight={fontWeight.medium}
-              color="destructive"
-              text="center"
-            >
-              {t("paymentWait.prepareError")}
-            </Text>
-            <Button
-              variant="outline"
-              label={t("paymentWait.prepareRetry")}
-              onPress={retryPreparation}
-            />
-          </YStack>
+        {prepareFailed && active !== undefined ? (
+          drawsPaymentBox(active.id) ? (
+            <PaymentBoxCard>{prepareFailure}</PaymentBoxCard>
+          ) : (
+            prepareFailure
+          )
         ) : null}
         {/* Every method opened so far stays mounted, its panel hidden under
             React's Activity while another is shown: switching back creates
@@ -1351,14 +1353,16 @@ function PaymentWaitRequest({
           .map(({ id, accountId }) => (
             <Activity
               key={id}
-              mode={
-                id === active?.id && preparationStatus?.status !== "failed"
-                  ? "visible"
-                  : "hidden"
-              }
+              mode={id === active?.id && !prepareFailed ? "visible" : "hidden"}
             >
               <Suspense
-                fallback={<TabContentFallback label={t(preparingKeys[id])} />}
+                fallback={
+                  drawsPaymentBox(id) ? (
+                    <PaymentBoxPreparing label={t(preparingKeys[id])} />
+                  ) : (
+                    <TabContentFallback label={t(preparingKeys[id])} />
+                  )
+                }
               >
                 {panelFor(id, accountId)}
               </Suspense>
@@ -1372,37 +1376,16 @@ function PaymentWaitRequest({
           }}
         />
 
-        {/* The bank transfer keeps its cancel behind its "⋯", which a failed
-            preparation hides with the panel. */}
-        {active?.id === "iban" &&
-        ibanNumber !== null &&
-        preparationStatus?.status !== "failed" ? null : (
-          <YStack items="center" gap={16}>
-            {active?.id === "card" || active?.id === "qerko" ? (
-              <Text
-                fontSize={fontSize.lg}
-                lineHeight={fontSize.lg}
-                fontWeight={fontWeight.semibold}
-                text="center"
-              >
-                {t("paymentWait.cardPaid.prompt")}
-              </Text>
-            ) : null}
-            <YStack pt={8}>
-              <Button
-                size="lg"
-                variant="outline"
-                iconStart={X}
-                label={t("paymentWait.cancel")}
-                pending={cancelPending}
-                disabled={
-                  markPending || ibanPending || cardPending || cardManualPending
-                }
-                onPress={() => void cancel()}
-              />
-            </YStack>
-          </YStack>
-        )}
+        {active?.id === "card" || active?.id === "qerko" ? (
+          <Text
+            fontSize={fontSize.lg}
+            lineHeight={fontSize.lg}
+            fontWeight={fontWeight.semibold}
+            text="center"
+          >
+            {t("paymentWait.cardPaid.prompt")}
+          </Text>
+        ) : null}
       </YStack>
     </Screen>
   )

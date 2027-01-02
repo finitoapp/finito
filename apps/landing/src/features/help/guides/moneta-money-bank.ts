@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** MONETA Money Bank's API token, so transfers to a MONETA account confirm their payments. */
 export const monetaMoneyBank: HelpGuide = {
   category: "payments",
-  updated: "2026-12-09",
+  updated: "2026-12-30",
   related: ["transakce", "fio-banka"],
   content: {
     cs: {
@@ -91,7 +91,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na obrazovce čekající platby se aplikace ptá banky každé čtyři vteřiny a pod ⋯ (${cs("paymentWait.ibanDetails.more")}) ukazuje ${cs("paymentWait.bankWatch.waiting")} Takhle hlídá deset minut od vytvoření platby. Pak převod dožene kontrola na pozadí.`,
+              text: `Na obrazovce čekající platby se aplikace ptá banky každé čtyři vteřiny a pod ${cs("paymentWait.ibanDetails.more")} ukazuje ${cs("paymentWait.bankWatch.waiting")} Takhle hlídá deset minut od vytvoření platby. Pak převod dožene kontrola na pozadí.`,
             },
             {
               kind: "paragraph",
@@ -168,7 +168,7 @@ export const monetaMoneyBank: HelpGuide = {
                 {
                   question: "Proč je platba přeplacená?",
                   answer:
-                    "Platbu jste potvrdili ručně a pak banka zaúčtovala i převod se stejnými symboly a částkou. Aplikace ho přiřadí k téže platbě, takže je zaplacená dvakrát. Rozdíl vyřešte se zákazníkem.",
+                    "Přišly dva převody, nebo jste k platbě ručně přiřadili větší. Převod, který jste potvrdili ručně, se počítá jednou, i když pak dorazí z banky se stejným symbolem a částkou. Rozdíl vyřešte se zákazníkem.",
                 },
               ],
             },
@@ -290,7 +290,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na obrazovke čakajúcej platby sa aplikácia pýta banky každé štyri sekundy a pod ⋯ (${sk("paymentWait.ibanDetails.more")}) ukazuje ${sk("paymentWait.bankWatch.waiting")} Takto stráži desať minút od vytvorenia platby. Potom prevod dobehne kontrola na pozadí.`,
+              text: `Na obrazovke čakajúcej platby sa aplikácia pýta banky každé štyri sekundy a pod ${sk("paymentWait.ibanDetails.more")} ukazuje ${sk("paymentWait.bankWatch.waiting")} Takto stráži desať minút od vytvorenia platby. Potom prevod dobehne kontrola na pozadí.`,
             },
             {
               kind: "paragraph",
@@ -367,7 +367,7 @@ export const monetaMoneyBank: HelpGuide = {
                 {
                   question: "Prečo je platba preplatená?",
                   answer:
-                    "Platbu ste potvrdili ručne a potom banka zaúčtovala aj prevod s rovnakými symbolmi a sumou. Aplikácia ho priradí k tej istej platbe, takže je zaplatená dvakrát. Rozdiel vyriešte so zákazníkom.",
+                    "Prišli dva prevody, alebo ste k platbe ručne priradili väčší. Prevod, ktorý ste potvrdili ručne, sa počíta raz, aj keď potom dorazí z banky s rovnakým symbolom a sumou. Rozdiel vyriešte so zákazníkom.",
                 },
               ],
             },
@@ -489,7 +489,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `On a waiting payment's screen the app asks the bank every four seconds and shows ${en("paymentWait.bankWatch.waiting")} under ⋯ (${en("paymentWait.ibanDetails.more")}). It watches like this for ten minutes from when the payment was created. Then the background check catches up with the transfer.`,
+              text: `On a waiting payment's screen the app asks the bank every four seconds and shows ${en("paymentWait.bankWatch.waiting")} under ${en("paymentWait.ibanDetails.more")}. It watches like this for ten minutes from when the payment was created. Then the background check catches up with the transfer.`,
             },
             {
               kind: "paragraph",
@@ -567,7 +567,7 @@ export const monetaMoneyBank: HelpGuide = {
                 {
                   question: "Why is a payment overpaid?",
                   answer:
-                    "You confirmed the payment by hand, and then the bank booked the transfer with the same symbols and amount too. The app assigns it to the same payment, so it is paid twice. Settle the difference with the customer.",
+                    "Two transfers arrived, or you matched a larger one by hand. A transfer you confirmed by hand counts once, even when the bank then lists it with the same symbol and amount. Settle the difference with the customer.",
                 },
               ],
             },

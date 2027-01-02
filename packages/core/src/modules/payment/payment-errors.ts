@@ -299,11 +299,22 @@ export type MarkPaymentPaidCashError =
   | AccountCurrencyMismatchError
   | CashReceivedBelowChargeError
 
+export const createTransferReceivedBelowChargeError = defineError(
+  "TransferReceivedBelowCharge"
+)<{
+  readonly receivedAmount: NonNegativeInteger
+  readonly leastReceivedAmount: NonNegativeInteger
+}>()
+export type TransferReceivedBelowChargeError = ReturnType<
+  typeof createTransferReceivedBelowChargeError
+>
+
 export type MarkPaymentPaidIbanError =
   | PaymentNotFoundError
   | PaymentCanceledError
   | IbanAccountNotFoundError
   | AccountCurrencyMismatchError
+  | TransferReceivedBelowChargeError
 
 /**
  * A card payment was confirmed by hand on a card account that does not

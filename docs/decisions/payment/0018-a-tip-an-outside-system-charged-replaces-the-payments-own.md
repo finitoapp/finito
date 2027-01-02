@@ -25,9 +25,10 @@ it is given and differs from the payment's `tipAmount`, the payment's
 `tipAmount` becomes it and its `amount` the goods plus it, in the same batch
 as the money and its claim. The goods never change. The bill's closing is
 judged on the payment as rewritten, so a bill the goods pay off closes as
-paid, neither over- nor underpaid. Only a caller whose outside system says
-both the goods and the tip it charged passes it; today that is a Qerko
-payment whose parts are exactly its goods and Qerko's tip.
+paid, neither over- nor underpaid. Only a caller who knows both the goods and
+the tip charged passes it: a Qerko payment whose parts are exactly its goods
+and Qerko's tip, and staff who say how much a transfer brought, whose answer
+is written even when the tip is the same (payment/0050).
 
 ## Alternatives considered
 

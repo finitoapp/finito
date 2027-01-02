@@ -26,11 +26,11 @@ export function CopyableQrCode(props: CopyableQrCodeProps) {
   }
 
   return (
-    <div className="w-full">
+    <div className="flex aspect-square min-h-58 w-full">
       <button
         type="button"
         disabled={props.state !== "ready"}
-        className="aspect-square w-full rounded-xl bg-white p-4 text-black ring-1 ring-foreground/10 transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default"
+        className="w-full rounded-xl bg-white p-4 text-black ring-1 ring-foreground/10 transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default"
         onClick={copyValue}
         aria-label={ariaLabel}
       >

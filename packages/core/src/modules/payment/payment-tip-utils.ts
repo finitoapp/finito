@@ -54,6 +54,16 @@ export const calculatePaymentBaseAmount = ({
   readonly tipAmount: NonNegativeInteger
 }): NonNegativeInteger => NonNegativeInteger(Math.max(0, amount - tipAmount))
 
+export const calculateTransferTipAmount = ({
+  receivedAmount,
+  ...payment
+}: {
+  readonly amount: NonNegativeInteger
+  readonly tipAmount: NonNegativeInteger
+  readonly receivedAmount: NonNegativeInteger
+}): NonNegativeInteger =>
+  NonNegativeInteger(receivedAmount - calculatePaymentBaseAmount(payment))
+
 /** The step after `step` on the 1, 5, 10, 50, ... ladder. */
 const coarserStep = (step: number, unit: number): number =>
   String(step / unit).startsWith("1") ? step * 5 : step * 2

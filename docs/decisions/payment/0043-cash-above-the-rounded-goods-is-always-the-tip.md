@@ -51,8 +51,9 @@ but which is what tips that belong to the business already do.
 
 ## Consequences
 
-Only Payky's cash tab still takes an amount; Finito takes the rounded charge
-and changes the tip on its own screen (payment/0049). The payment detail shows the tip received, which can differ from the tip
+Both apps take the rounded charge and a larger amount behind a second button
+(design/0023); Finito also changes the tip on its own screen (payment/0049).
+The payment detail shows the tip received, which can differ from the tip
 chosen. Change the customer leaves goes to the tip: while tips belong to the
 business the sale still reports all of it (slide 59), while they belong to
 employees it is left out. A cash payment settled

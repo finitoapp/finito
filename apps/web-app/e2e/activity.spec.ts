@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test"
 import { addCatalogItem, startBillWithCoffee } from "./support/bill.ts"
 import {
   createAndPaySecondPayment,
@@ -64,21 +65,67 @@ test("a paid payment shows up in activity list and detail", async ({
   })
 })
 
+async function leavePaidDetailWithBack(page: Page) {
+  await markCashPaid(page, "en")
+  await page
+    .getByTestId("payment-paid-panel")
+    .getByRole("button", { name: translate("en", "paymentWait.detail") })
+    .click()
+  await page
+    .getByRole("heading", { name: translate("en", "paymentDetail.title") })
+    .waitFor()
+  await page.getByRole("button", { name: translate("en", "nav.back") }).click()
+}
+
+test("one Back leaves the detail of a payment just paid from the keypad", async ({
+  seededPage: page,
+}) => {
+  await createPayment(page, "en")
+  await leavePaidDetailWithBack(page)
+  await expect(page).toHaveURL("/")
+})
+
+test("one Back leaves the detail of a payment just paid from a bill", async ({
+  seededPage: page,
+}) => {
+  await addCatalogItem(page, "en", { name: "Coffee", price: "5" })
+  const billId = await startBillAndBeginCashPayment(page, "en")
+  await leavePaidDetailWithBack(page)
+  await expect(page).toHaveURL(`/activity/bills/${billId}`)
+})
+
+async function openPendingPaymentFromActivity(page: Page) {
+  await gotoPage(page, "/activity", "en", "activity.title")
+  await contentNav(page, "en")
+    .getByRole("link", { name: translate("en", "payment.status.pending") })
+    .first()
+    .click()
+  await page
+    .getByRole("heading", { name: translate("en", "paymentDetail.title") })
+    .waitFor()
+}
+
+test("one Back leaves the detail of a payment that was opened again from its detail", async ({
+  seededPage: page,
+}) => {
+  await createPayment(page, "en")
+  await openPendingPaymentFromActivity(page)
+  await page
+    .getByRole("button", {
+      name: translate("en", "paymentDetail.backToPayment"),
+    })
+    .click()
+  await leavePaidDetailWithBack(page)
+  await expect(page).toHaveURL("/activity")
+})
+
 test("a pending payment is deleted from its detail", async ({
   seededPage: page,
 }) => {
   await test.step("leave a payment pending", () => createPayment(page, "en"))
 
-  await test.step("open it from the activity list", async () => {
-    await gotoPage(page, "/activity", "en", "activity.title")
-    await contentNav(page, "en")
-      .getByRole("link", { name: translate("en", "payment.status.pending") })
-      .first()
-      .click()
-    await page
-      .getByRole("heading", { name: translate("en", "paymentDetail.title") })
-      .waitFor()
-  })
+  await test.step("open it from the activity list", () =>
+    openPendingPaymentFromActivity(page))
 
   await test.step("delete it with the header's trash button", async () => {
     const trash = page.getByRole("button", {

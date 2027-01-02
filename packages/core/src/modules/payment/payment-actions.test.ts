@@ -2711,6 +2711,129 @@ describe("payment actions", () => {
     ).toMatchObject([{ amount: 11_000 }])
   }, 15_000)
 
+  test.each([
+    { charge: 75_000, tip: 0, received: 80_000, paid: 80_000, paidTip: 5_000 },
+    {
+      charge: 80_000,
+      tip: 5_000,
+      received: 100_000,
+      paid: 100_000,
+      paidTip: 25_000,
+    },
+    { charge: 7_890, tip: 0, received: 8_050, paid: 8_050, paidTip: 160 },
+    { charge: 75_000, tip: 0, received: 75_000, paid: 75_000, paidTip: 0 },
+    {
+      charge: 80_000,
+      tip: 5_000,
+      received: undefined,
+      paid: 80_000,
+      paidTip: 5_000,
+    },
+  ])(
+    "a transfer of $received for a charge of $charge with a tip of $tip pays $paid with a tip of $paidTip",
+    async ({ charge, tip, received, paid, paidTip }) => {
+      await using testEvolu = await createEvoluTest()
+      const { evolu } = testEvolu
+      const deps = {
+        ...evoluTestDeps(evolu),
+        ...testEvolu.deviceAccount,
+        ...createTestDateDep(),
+      } satisfies EvoluDep & EvoluOwnerDep & DateDep
+      await using run = testCreateRun(deps)
+      const { ibanAccountId } = await createPaymentAccounts(deps)
+      const billId = await run.ok(
+        createBill({
+          deviceId: null,
+          displayNumber: PositiveInteger(1),
+          label: null,
+          tableId: null,
+          currency: "CZK",
+        })
+      )
+      const goods = charge - tip
+      await run.orThrow(addDinner(billId, goods))
+      const paymentId = await run.orThrow(
+        createPayment({
+          deviceId: null,
+          billId,
+          tableId: null,
+          amount: NonNegativeInteger(charge),
+          currency: "CZK",
+          tipAmount: NonNegativeInteger(tip),
+          canceledAt: null,
+          expiresAt: null,
+        })
+      )
+
+      await run.orThrow(
+        markPaymentPaidIban({
+          paymentId,
+          accountId: ibanAccountId,
+          receivedAmount:
+            received === undefined ? undefined : NonNegativeInteger(received),
+        })
+      )
+
+      expect(await evolu.loadQuery(paymentByIdQuery(paymentId))).toMatchObject([
+        { amount: paid, tipAmount: paidTip },
+      ])
+      expect(
+        await evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
+      ).toMatchObject([{ amount: paid }])
+      await expect(run.ok(loadBillCoverage(billId))).resolves.toEqual({
+        billTotal: goods,
+        claimedSum: goods,
+        coverage: "paid",
+      })
+      await expect(run.orThrow(loadBillStatus(billId))).resolves.toBe("closed")
+    },
+    15_000
+  )
+
+  test("refuses a transfer smaller than the charge", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { ibanAccountId } = await createPaymentAccounts(deps)
+    const paymentId = await run.orThrow(
+      createPayment({
+        deviceId: null,
+        billId: null,
+        tableId: null,
+        amount: NonNegativeInteger(75_000),
+        currency: "CZK",
+        tipAmount: NonNegativeInteger(0),
+        canceledAt: null,
+        expiresAt: null,
+      })
+    )
+
+    await expect(
+      run(
+        markPaymentPaidIban({
+          paymentId,
+          accountId: ibanAccountId,
+          receivedAmount: NonNegativeInteger(70_000),
+        })
+      )
+    ).resolves.toEqual({
+      ok: false,
+      error: {
+        type: "TransferReceivedBelowCharge",
+        receivedAmount: 70_000,
+        leastReceivedAmount: 75_000,
+      },
+    })
+    expect(
+      await evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
+    ).toEqual([])
+  }, 15_000)
+
   test("stops counting a claim once the transaction behind it is deleted", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu

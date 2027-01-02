@@ -1,0 +1,92 @@
+appId: ${APP_ID}
+tags: [payment-received]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/tips
+      TEXT: ${output.t["settings.tips.title"]}
+- runFlow:
+    file: ../../subflows/tap-id.yaml
+    env:
+      LABEL: ${output.t["settings.tips.enabled.label"]}
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["settings.tips.enabled.label"]}
+      CHECKED: "false"
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Coffee
+      PRICE: "750"
+- runFlow: ../../subflows/coffee-bill.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["home.pay"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.method.cash"]}
+- runFlow:
+    file: ../../subflows/received-more.yaml
+    env:
+      METHOD: cash
+      VALUE: "800"
+- assertVisible: CZK.50
+- tapOn: ${output.t["paymentWait.cashReceived.confirm"]}
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 15000
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
+- assertVisible: '.*${output.tv("paymentDetail.hero.tipIncluded", { amount: "CZK.50" })}'
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/bills/${output.billId}
+      TEXT: ${output.t["bill.status.closed"]}
+- assertNotVisible: ${output.t["paymentDetail.bill.coverage.overpaid.title"]}
+- runFlow: ../../subflows/coffee-bill.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["home.pay"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.method.iban"]}
+- runFlow:
+    file: ../../subflows/received-more.yaml
+    env:
+      METHOD: iban
+      VALUE: "800"
+- assertVisible: CZK.50
+- tapOn: ${output.t["paymentWait.ibanReceived.confirm"]}
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 15000
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
+- assertVisible: '.*${output.tv("paymentDetail.hero.tipIncluded", { amount: "CZK.50" })}'
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/bills/${output.billId}
+      TEXT: ${output.t["bill.status.closed"]}
+- assertNotVisible: ${output.t["paymentDetail.bill.coverage.overpaid.title"]}

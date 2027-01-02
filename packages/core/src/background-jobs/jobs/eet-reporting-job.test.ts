@@ -1620,6 +1620,33 @@ describe("eet reporting job: extra money", () => {
     expect(job.errors).toEqual([])
   })
 
+  test.each([
+    { tipOwner: "business", reported: "800.00" },
+    { tipOwner: "employees", reported: "750.00" },
+  ] as const)(
+    "reports $reported of an 800.00 transfer for 750.00 while tips belong to $tipOwner",
+    async ({ tipOwner, reported }) => {
+      await using context = await createEetTestContext({ documents: {} })
+      await configureEet(context)
+      {
+        await using run = testCreateRun(context.deps)
+        await run.ok(saveEetTipOwner(tipOwner))
+      }
+      await using job = await startJob(context)
+      const paymentId = await createTestPayment(context, { amount: 75_000 })
+
+      await confirmTransferByHand(context, paymentId, 80_000)
+
+      await expect
+        .poll(() => salesOf(context, paymentId))
+        .toMatchObject([{ extraFrom: null, pok: expect.any(String) }])
+      expect(
+        context.responder.requests.map(({ data }) => data.celk_trzba)
+      ).toEqual([reported])
+      expect(job.errors).toEqual([])
+    }
+  )
+
   test("reports a payment two devices settled while cut off from sync as one sale each", async () => {
     await using context = await createEetTestContext({ documents: {} })
     await configureEet(context)

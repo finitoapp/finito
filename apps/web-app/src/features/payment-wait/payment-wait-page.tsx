@@ -59,7 +59,14 @@ import {
   ZapIcon,
 } from "lucide-react"
 import { LayoutGroup, motion } from "motion/react"
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { accountAtom } from "@/atoms/account.ts"
 import { FadeHeader } from "@/components/fade-header.tsx"
 import { QerkoIcon } from "@/components/qerko-icon.tsx"
@@ -78,9 +85,14 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs.tsx"
 import { appEnv } from "@/core/app-env.ts"
+import { PaymentBoxCard } from "@/features/payment-wait/payment-wait-box.tsx"
 import { CardAutoLaunch } from "@/features/payment-wait/payment-wait-card-tab.tsx"
 import { PaymentMethodTabContent } from "@/features/payment-wait/payment-wait-method-tabs.tsx"
 import { QrPaymentRequest } from "@/features/payment-wait/payment-wait-qr-request.tsx"
+import {
+  PaymentActions,
+  ReceivedMoneyActions,
+} from "@/features/payment-wait/payment-wait-received-money.tsx"
 import type {
   PaymentMethodOption,
   PaymentMethodTab,
@@ -280,6 +292,11 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   // shows without waiting for the commit and this screen's queries.
   const recorded = useAwaitedPaymentSignal(payment, paymentStatus === "pending")
   const isPaid = paymentStatus === "paid" || recorded
+  const isUnsettledRef = useRef(false)
+  useEffect(() => {
+    isUnsettledRef.current =
+      (paymentStatus === "pending" || paymentStatus === "expired") && !recorded
+  }, [paymentStatus, recorded])
   const wakeLockEnabled = payment !== undefined && paymentStatus === "pending"
   const { supported: wakeLockSupported } = useScreenWakeLock(wakeLockEnabled)
 
@@ -770,6 +787,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   const handleMarkCashPaid = async (receivedAmount: NonNegativeInteger) => {
     if (!canMarkCashPaid) return
     if (!(await require("confirm", "access.action.markCashPaid"))) return
+    if (!isUnsettledRef.current) return
 
     setCashPaymentErrorKey(null)
     setCashPaymentPending(true)
@@ -793,9 +811,10 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
     setCashPaymentPending(false)
   }
 
-  const handleMarkIbanPaid = async () => {
+  const handleMarkIbanPaid = async (receivedAmount: NonNegativeInteger) => {
     if (!canMarkIbanPaid) return
     if (!(await require("confirm", "access.action.markIbanPaid"))) return
+    if (!isUnsettledRef.current) return
 
     setIbanPaymentErrorKey(null)
     setIbanPaymentPending(true)
@@ -805,6 +824,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
           paymentId,
           accountId: ibanAccountId,
           deviceId,
+          receivedAmount,
         })
       )
 
@@ -923,12 +943,81 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
 
   if (closedOnOpen) return null
 
+  const manualConfirmation = isCashPaymentMethod
+    ? {
+        method: "cash" as const,
+        canConfirm: canMarkCashPaid,
+        pending: cashPaymentPending,
+        errorKey: cashPaymentErrorKey,
+        onConfirm: handleMarkCashPaid,
+      }
+    : isIbanPaymentMethod
+      ? {
+          method: "transfer" as const,
+          canConfirm: canMarkIbanPaid,
+          pending: ibanPaymentPending,
+          errorKey: ibanPaymentErrorKey,
+          onConfirm: handleMarkIbanPaid,
+        }
+      : null
+  const preparationError = activePreparePaymentErrorKey ? (
+    <div className="flex flex-col items-center gap-3">
+      <p className="max-w-72 text-balance text-sm font-medium text-destructive">
+        {t(activePreparePaymentErrorKey)}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={activePreparationStatus?.status === "preparing"}
+        aria-label={t("paymentWait.prepareRetry")}
+        onClick={handleRetryPaymentMethodPreparation}
+      >
+        {t("paymentWait.prepareRetry")}
+      </Button>
+    </div>
+  ) : null
+  const wakeLockNote =
+    wakeLockEnabled && !wakeLockSupported ? (
+      <p className="max-w-80 text-balance text-xs text-muted-foreground">
+        {t("paymentWait.wakeLockUnsupported")}
+      </p>
+    ) : null
+  const cancelButton = (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      disabled={
+        !canCancelPayment ||
+        cancelPending ||
+        cashPaymentPending ||
+        ibanPaymentPending
+      }
+      onClick={() => void handleCancelPayment()}
+    >
+      {cancelPending ? (
+        <LoaderCircleIcon className="animate-spin" />
+      ) : (
+        <XIcon />
+      )}
+      {t("paymentWait.cancel")}
+    </Button>
+  )
+
   return (
     <>
       <FadeHeader />
 
-      <div className="flex min-h-full flex-col justify-between gap-8">
-        <section className="flex flex-1 flex-col items-center justify-start gap-7 pt-10 text-center">
+      <div
+        className={
+          "flex h-[calc(100svh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-var(--terminal-banner-height,0px))] min-h-full flex-col justify-between gap-3"
+        }
+      >
+        <section
+          className={
+            "-mx-1 flex min-h-0 flex-1 flex-col items-center justify-start gap-7 overflow-y-auto px-1 pt-10 text-center"
+          }
+        >
           <div className="flex flex-col items-center gap-2">
             <p className="text-sm font-medium text-muted-foreground">
               {t("paymentWait.pay")}
@@ -1025,32 +1114,18 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
             </p>
           ) : null}
 
-          {activePreparePaymentErrorKey ? (
-            <div className="flex flex-col items-center gap-3">
-              <p className="max-w-72 text-balance text-sm font-medium text-destructive">
-                {t(activePreparePaymentErrorKey)}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={activePreparationStatus?.status === "preparing"}
-                aria-label={t("paymentWait.prepareRetry")}
-                onClick={handleRetryPaymentMethodPreparation}
-              >
-                {t("paymentWait.prepareRetry")}
-              </Button>
-            </div>
-          ) : null}
+          {manualConfirmation ? null : preparationError}
 
-          {activePreparingPaymentMethodKey &&
-          (isCashPaymentMethod || isCardPaymentMethod) ? (
+          {activePreparingPaymentMethodKey && isCardPaymentMethod ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <LoaderCircleIcon className="animate-spin" />
               <span>{t(activePreparingPaymentMethodKey)}</span>
             </div>
           ) : null}
 
-          {activePaymentMethod ? (
+          {manualConfirmation && preparationError ? (
+            <PaymentBoxCard>{preparationError}</PaymentBoxCard>
+          ) : activePaymentMethod ? (
             // A tab reads its own data only once opened, and its first read
             // suspends. This boundary keeps that to the tab, under a QR-sized
             // placeholder, instead of the route's, which would blank the whole
@@ -1069,11 +1144,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                 method={activePaymentMethod}
                 boltCardPaymentId={boltCardPaymentId}
                 amount={payment.amount}
-                tipAmount={payment.tipAmount}
                 currency={payment.currency}
-                canMarkCashPaid={canMarkCashPaid}
-                cashPaymentErrorKey={cashPaymentErrorKey}
-                cashPaymentPending={cashPaymentPending}
                 cashRegisterAccountId={cashRegisterAccountId}
                 canPayCard={canPayCard}
                 cardPaymentErrorKey={cardPaymentErrorKey}
@@ -1082,17 +1153,10 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                 cardUnresolvedTransactionId={
                   cardPaymentPending ? null : cardUnresolvedTransactionId
                 }
-                canMarkIbanPaid={canMarkIbanPaid}
-                ibanPaymentErrorKey={ibanPaymentErrorKey}
-                ibanPaymentPending={ibanPaymentPending}
                 ibanVariableSymbol={payment.variableSymbol}
                 preparingMessageKey={activePreparingPaymentMethodKey}
                 selectedIbanQrFormat={selectedIbanQrFormat}
                 onSelectIbanQrFormat={setSelectedIbanQrFormat}
-                onMarkCashPaid={(receivedAmount) =>
-                  void handleMarkCashPaid(receivedAmount)
-                }
-                onMarkIbanPaid={() => void handleMarkIbanPaid()}
                 onPayCard={() => void handlePayCard()}
                 qerkoPaymentId={paymentId}
                 qerkoAccountId={payment.qerkoAccountId}
@@ -1119,41 +1183,35 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
             }}
           />
 
-          <div className="flex flex-col items-center gap-4">
-            <div className="flex items-center gap-5 text-foreground">
-              <p className="text-lg font-semibold tracking-tight">
-                {isCashPaymentMethod
-                  ? t("paymentWait.cashPaid.prompt")
-                  : isCardPaymentMethod
+          {manualConfirmation ? (
+            wakeLockNote
+          ) : (
+            <div className="flex flex-col items-center gap-4">
+              <div className="flex items-center gap-5 text-foreground">
+                <p className="text-lg font-semibold tracking-tight">
+                  {isCardPaymentMethod
                     ? t("paymentWait.cardPaid.prompt")
                     : t("paymentWait.scanOrTap")}
-              </p>
-            </div>
-            {wakeLockEnabled && !wakeLockSupported ? (
-              <p className="max-w-80 text-balance text-xs text-muted-foreground">
-                {t("paymentWait.wakeLockUnsupported")}
-              </p>
-            ) : null}
-            {canCancelPayment ? (
-              <div className={"pt-2"}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  disabled={cancelPending}
-                  onClick={() => void handleCancelPayment()}
-                >
-                  {cancelPending ? (
-                    <LoaderCircleIcon className="animate-spin" />
-                  ) : (
-                    <XIcon />
-                  )}
-                  {t("paymentWait.cancel")}
-                </Button>
+                </p>
               </div>
-            ) : null}
-          </div>
+              {wakeLockNote}
+            </div>
+          )}
         </section>
+
+        {manualConfirmation ? (
+          <ReceivedMoneyActions
+            {...manualConfirmation}
+            cancelPending={cancelPending}
+            amount={payment.amount}
+            tipAmount={payment.tipAmount}
+            currency={payment.currency}
+          >
+            {cancelButton}
+          </ReceivedMoneyActions>
+        ) : (
+          <PaymentActions>{cancelButton}</PaymentActions>
+        )}
 
         <div
           className={cn(
@@ -1188,6 +1246,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                       <Link
                         to="/activity/$paymentId"
                         params={{ paymentId }}
+                        replace
                         aria-label={t("paymentWait.detail")}
                       />
                     }

@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: '${({ cash: output.t["paymentWait.cashReceived.action"], iban: output.t["paymentWait.ibanReceived.action"] })[METHOD]}'
+- runFlow:
+    file: type-input.yaml
+    env:
+      LABEL: '${({ cash: output.t["paymentWait.cashReceived.amount"], iban: output.t["paymentWait.ibanReceived.amount"] })[METHOD]}'
+      VALUE: ${VALUE}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard

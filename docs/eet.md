@@ -523,7 +523,7 @@ stops at once; what already synced stays on the relay and the other devices.
 | Two devices settle one payment while cut off from sync | One sale per settlement, each from its own device and cash register, when each device created its sale before the other's synced; otherwise the later settlement is unreported, like extra money. A refund returns unreported money first (eet/0024) |
 | Document undecided, declined, or EET asked and unanswered | No sale; an answer of yes reports it then, with the settlement's date |
 | Documents switched off | No new sale; sales already created are still delivered |
-| Cash rounded or change left | The sale reports the cash received (78.90 charged, 79 or 80 received); the payment, its claim and the cash register keep 78.90. In Finito change left is a tip, so the payment is charged again for 80 (payment/0049) |
+| Cash rounded or change left | The sale reports the cash received (78.90 charged, 79 or 80 received); the payment, its claim and the cash register keep 78.90. Change typed once the money came stays on the payment (design/0023); in Finito a tip changed before it charges another payment, for 80 (payment/0049) |
 | Cash payment settled before the received amount was recorded | Reports `payment.amount` |
 | First claim short of the amount | The sale reports what the claim brought; the rest is not reported |
 | Non-CZK payment | No document, so no sale |

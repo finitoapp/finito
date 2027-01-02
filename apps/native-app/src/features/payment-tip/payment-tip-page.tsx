@@ -52,7 +52,6 @@ export function PaymentTipPage() {
             amount={search.amount}
             currency={search.currency}
             roundUpEnabled={entry.roundUpEnabled}
-            confirmAbovePercent={entry.confirmAbovePercent}
             onCharge={(amounts) =>
               createTerminalPayment({
                 ...amounts,
