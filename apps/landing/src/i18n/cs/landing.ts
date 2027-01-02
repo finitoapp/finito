@@ -300,6 +300,65 @@ export const csLanding = {
   "landing.hero.title": "Platba QR kódem nic nestojí.",
   "landing.hero.titleAccent": "nic nestojí",
   "landing.language.label": "Jazyk",
+  "landing.install.android.apk.body":
+    "Až když nejde nic jiného. Větší nové verze si stahujete sami.",
+  "landing.install.android.apk.title": "Soubor APK z\u00a0GitHubu",
+  "landing.install.android.noPlay": "Nemáte Google Play?",
+  "landing.install.android.play": "Stáhnout z Google Play",
+  "landing.install.android.play.body":
+    "Nejjednodušší cesta. {appName} se pak aktualizuje samo.",
+  "landing.install.android.play.hint": "Pro telefony a tablety s Androidem.",
+  "landing.install.android.qr.body":
+    "Naskenujte kód fotoaparátem a otevře se Google Play.",
+  "landing.install.android.qr.title": "Stáhněte rovnou do telefonu",
+  "landing.install.android.title":
+    "Telefon, tablet i\u00a0platební terminál s\u00a0Androidem",
+  "landing.install.android.zapstore.body":
+    "Obchod s aplikacemi, kde nepotřebujete účet Google.",
+  "landing.install.cards":
+    "Platby kartou přes terminál umí jen aplikace pro Android.",
+  "landing.install.cta": "Nainstalovat",
+  "landing.install.device.android": "Android",
+  "landing.install.device.ios": "iPhone a iPad",
+  "landing.install.device.pc": "Počítač",
+  "landing.install.ios.action": "Nainstalovat na iPhone",
+  "landing.install.ios.action.body":
+    "Otevře průvodce, který ukáže, kam klepnout.",
+  "landing.install.ios.action.hint":
+    "Bez App Storu. Ukážeme vám, kam klepnout.",
+  "landing.install.ios.add.body": "Nevidíte ji? Posuňte seznam dolů.",
+  "landing.install.ios.add.title": "Vyberte Přidat na plochu",
+  "landing.install.ios.body":
+    "{appName} není v\u00a0App Storu. Instaluje se rovnou z\u00a0prohlížeče a\u00a0na ploše se chová jako každá jiná aplikace.",
+  "landing.install.ios.confirm.body":
+    "{appName} pak otevírejte ikonou na ploše.",
+  "landing.install.ios.confirm.title": "Potvrďte Přidat",
+  "landing.install.ios.qr.body":
+    "Naskenujte kód fotoaparátem. Průvodce ukáže na tlačítko, na které máte klepnout.",
+  "landing.install.ios.qr.title": "Otevřete průvodce na iPhonu",
+  "landing.install.ios.share.body": "Na novějším iPhonu je pod třemi tečkami.",
+  "landing.install.ios.share.title": "Klepněte na Sdílet",
+  "landing.install.otherWay": "Jiný způsob instalace",
+  "landing.install.pc.action": "Nainstalovat do počítače",
+  "landing.install.pc.action.body":
+    "V Chrome a\u00a0Edge potvrdíte jeden dialog. V\u00a0Safari na Macu vyberete Soubor a\u00a0Přidat do Docku.",
+  "landing.install.pc.body":
+    "Hodí se na pult a\u00a0na správu položek. Otevře stejný účet jako telefon.",
+  "landing.install.pc.cta": "Nainstalovat {appName}",
+  "landing.install.pc.image.alt":
+    "{appName} na počítači: položky a otevřený účet",
+  "landing.install.pc.phone.body":
+    "Na počítači otevřete {siteHost} a\u00a0zvolte Nainstalovat.",
+  "landing.install.pc.title": "Mac a\u00a0počítač s\u00a0Windows nebo Linuxem",
+  "landing.install.qr.alt": "QR kód pro instalaci do telefonu",
+  "landing.install.qr.body":
+    "Naskenujte kód. Android otevře Google Play, iPhone průvodce instalací.",
+  "landing.install.qr.title": "Rovnou do telefonu",
+  "landing.install.question": "Na čem budete prodávat?",
+  "landing.install.title": "Nainstalujte si {appName}",
+  "landing.install.try": "Jen vyzkoušet v prohlížeči",
+  "landing.install.web.link": "Spustit {appName} v\u00a0prohlížeči",
+  "landing.install.web.question": "Nechcete nic instalovat?",
   "landing.meta.description":
     "Přijímejte platby QR kódem bez poplatků a bez smlouvy. Peníze jdou převodem rovnou na váš účet. Svobodná pokladna s účty ke stolům, hotovostí i EET 2.0.",
   "landing.meta.title":

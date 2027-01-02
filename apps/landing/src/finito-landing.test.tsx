@@ -347,7 +347,16 @@ describe("Finito's landing", () => {
     expect(html).not.toContain('rel="manifest"')
   })
 
-  test("offers Google Play first, then Zapstore and the APK", () => {
+  test("leads a computer from every page's header to the download section", () => {
+    for (const document of ["home", "eet", "help"] as const) {
+      const header = renderLandingDocument("sk", document)
+        .split("<body>")[1]
+        ?.split("</header>")[0]
+      expect(header, document).toContain('href="/sk#download"')
+    }
+  })
+
+  test("offers Google Play first, then Zapstore, the APK, installing the web app and running it in the browser last", () => {
     const html = renderLandingDocument("en")
     const data: unknown = JSON.parse(
       html.match(
@@ -364,16 +373,20 @@ describe("Finito's landing", () => {
         }),
       ])
     )
+    // Every panel is prerendered, a computer's pieces in it, as the page is
+    // before it knows the visitor's device (landing/0002).
     const download = html.split('id="download"')[1]?.split("</section>")[0]
     expect(
       [...(download ?? "").matchAll(/<a [^>]*href="([^"]+)"/gu)].map(
         (match) => match[1]
       )
     ).toEqual([
-      "https://app.finito.fit/onboarding?lang=en",
       "https://play.google.com/store/apps/details?id=fit.finito.app",
       "https://zapstore.dev/apps/fit.finito.app",
       "https://github.com/finitoapp/finito/releases/latest/download/finito-release-signed.apk",
+      "https://app.finito.fit/install?lang=en",
+      // The web app without installing, the last way.
+      "https://app.finito.fit/onboarding?lang=en",
       // Getting started (landing/0021).
       "/en/zaciname",
     ])

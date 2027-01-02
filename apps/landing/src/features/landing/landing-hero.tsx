@@ -11,13 +11,16 @@ import { buttonVariants } from "@/components/ui/button.tsx"
 import { type LandingT, landingT } from "@/core/landing-copy.ts"
 import {
   landingAppEntryUrl,
+  landingInstallUrl,
   landingTerminalPaths,
   nativeWayIns,
 } from "@/core/landing-site.ts"
+import { nativeLinkProps } from "@/features/landing/install-device.ts"
 import {
   FirstViewImage,
   TiltStage,
 } from "@/features/landing/landing-effects.tsx"
+import { HeroInstall } from "@/features/landing/landing-install.tsx"
 import {
   mockupBoxStyle,
   mockupHeight,
@@ -33,7 +36,7 @@ import {
   Pulse,
   percent,
 } from "@/features/landing/landing-parts.tsx"
-import { MainWayInLink } from "@/features/landing/landing-ways-in.tsx"
+import { ForDevice } from "@/features/landing/landing-ways-in.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -272,11 +275,59 @@ const mainActionClassName = cn(
   "landing-nudge h-12 rounded-full px-7 text-base font-semibold has-data-[icon=inline-start]:pl-6"
 )
 
-export function LandingHero({ language }: { readonly language: Language }) {
+/**
+ * The ways in where the landing shares the app's origin (landing/0032): the
+ * recommended store on Android, else the app, and the download section.
+ */
+function WaysIn({ language }: { readonly language: Language }) {
   const t = landingT(language)
   const [recommended] = nativeWayIns
   const RecommendedIcon =
     recommended === undefined ? null : nativeWayInIcons[recommended.id]
+  // A plain link, the app is another document (landing/0003).
+  const web = (
+    <a href={landingAppEntryUrl(language)} className={mainActionClassName}>
+      <PlayIcon aria-hidden="true" data-icon="inline-start" />
+      {t("landing.cta.start")}
+    </a>
+  )
+  return (
+    <>
+      <ForDevice
+        nodes={{
+          android:
+            recommended === undefined || RecommendedIcon === null ? (
+              web
+            ) : (
+              <a
+                {...nativeLinkProps(recommended)}
+                className={mainActionClassName}
+              >
+                <RecommendedIcon aria-hidden="true" data-icon="inline-start" />
+                {t(recommended.label)}
+              </a>
+            ),
+          ios: web,
+          pc: web,
+        }}
+      />
+      <a
+        href="#download"
+        className={cn(
+          buttonVariants({ variant: "secondary", size: "lg" }),
+          "h-12 rounded-full px-7 text-base font-semibold has-data-[icon=inline-start]:pl-6"
+        )}
+      >
+        <ArrowDownIcon aria-hidden="true" data-icon="inline-start" />
+        {t("landing.cta.moreOptions")}
+      </a>
+    </>
+  )
+}
+
+export function LandingHero({ language }: { readonly language: Language }) {
+  const t = landingT(language)
+  const installUrl = landingInstallUrl(language)
 
   return (
     <section className="landing-dots relative isolate overflow-hidden">
@@ -287,47 +338,11 @@ export function LandingHero({ language }: { readonly language: Language }) {
             {t("landing.hero.subtitle")}
           </p>
           <div className="landing-rise landing-delay-2 flex flex-wrap gap-3">
-            {/* The store on Android, else the app: a plain link, the app is
-                another document (landing/0003, landing/0016). */}
-            <MainWayInLink
-              className={mainActionClassName}
-              native={
-                recommended === undefined || RecommendedIcon === null
-                  ? undefined
-                  : {
-                      option: { ...recommended, label: t(recommended.label) },
-                      content: (
-                        <>
-                          <RecommendedIcon
-                            aria-hidden="true"
-                            data-icon="inline-start"
-                          />
-                          {t(recommended.label)}
-                        </>
-                      ),
-                    }
-              }
-              web={{
-                href: landingAppEntryUrl(language),
-                content: (
-                  <>
-                    <PlayIcon aria-hidden="true" data-icon="inline-start" />
-                    {t("landing.cta.start")}
-                  </>
-                ),
-              }}
-            />
-            {/* Every way in waits in the download section (landing/0016). */}
-            <a
-              href="#download"
-              className={cn(
-                buttonVariants({ variant: "secondary", size: "lg" }),
-                "h-12 rounded-full px-7 text-base font-semibold has-data-[icon=inline-start]:pl-6"
-              )}
-            >
-              <ArrowDownIcon aria-hidden="true" data-icon="inline-start" />
-              {t("landing.cta.moreOptions")}
-            </a>
+            {installUrl === null ? (
+              <WaysIn language={language} />
+            ) : (
+              <HeroInstall language={language} installUrl={installUrl} />
+            )}
           </div>
         </div>
         <div className="landing-rise landing-delay-3 py-6 lg:py-0">

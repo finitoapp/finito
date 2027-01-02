@@ -2,7 +2,7 @@ import { Platform, StyleSheet, type ViewStyle } from "react-native"
 
 /**
  * The PWA's looping animations as CSS keyframes, Tailwind's `animate-pulse`
- * and `animate-ping`; `null` on Android, which runs the same loops on
+ * and `animate-ping`, and the install guide's nudge; `null` on Android, which runs the same loops on
  * `Animated`'s native driver.
  *
  * On web `Animated` has only its JS driver, and react-native-web's
@@ -27,6 +27,13 @@ const styles = StyleSheet.create({
     ],
     animationDuration: "1s",
     animationTimingFunction: "cubic-bezier(0, 0, 0.2, 1)",
+    animationIterationCount: "infinite",
+  } as ViewStyle,
+  /** The install guide's pointer, nudging towards the browser's button. */
+  nudge: {
+    animationKeyframes: [{ "50%": { transform: "translateY(6px)" } }],
+    animationDuration: "1.4s",
+    animationTimingFunction: "ease-in-out",
     animationIterationCount: "infinite",
   } as ViewStyle,
 })

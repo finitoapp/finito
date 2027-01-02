@@ -20,10 +20,12 @@ import {
   landingAppEntryUrl,
   landingEetPaths,
   landingHelpPaths,
+  landingInstallUrl,
   landingPaths,
   landingStartPaths,
   nativeWayIns,
 } from "@/core/landing-site.ts"
+import { nativeLinkProps } from "@/features/landing/install-device.ts"
 import {
   type HeaderMenuLink,
   LanguageMenu,
@@ -31,7 +33,7 @@ import {
   ThemeToggle,
 } from "@/features/landing/landing-header-menus.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
-import { MainWayInLink } from "@/features/landing/landing-ways-in.tsx"
+import { ForDevice } from "@/features/landing/landing-ways-in.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -108,10 +110,69 @@ const iconButtonClassName = cn(
 )
 
 /**
+ * The header's button, the way in for the visitor's device as the hero's is
+ * (landing/0032): the store on Android, the app's install guide on an iPhone
+ * and the download section on a computer, or the app itself on both where it
+ * has no guide.
+ */
+function HeaderWayIn({ language }: { readonly language: Language }) {
+  const t = landingT(language)
+  const [recommended] = nativeWayIns
+  const installUrl = landingInstallUrl(language)
+  const className = cn(
+    buttonVariants({ size: "lg" }),
+    "mr-2 rounded-full px-4 font-semibold has-data-[icon=inline-start]:pl-3.5 max-sm:mr-0 max-sm:px-3 max-sm:has-data-[icon=inline-start]:pl-2.5"
+  )
+  const content = (
+    <>
+      <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+      {t(installUrl === null ? "landing.cta.download" : "landing.install.cta")}
+    </>
+  )
+  // Plain links, the app is another document (landing/0003).
+  const web =
+    installUrl === null ? (
+      <a href={landingAppEntryUrl(language)} className={className}>
+        <PlayIcon aria-hidden="true" data-icon="inline-start" />
+        {t("landing.cta.startShort")}
+      </a>
+    ) : (
+      <a href={installUrl} className={className}>
+        {content}
+      </a>
+    )
+  return (
+    <ForDevice
+      nodes={{
+        android:
+          recommended === undefined ? (
+            web
+          ) : (
+            <a {...nativeLinkProps(recommended)} className={className}>
+              {content}
+            </a>
+          ),
+        ios: web,
+        pc:
+          installUrl === null ? (
+            web
+          ) : (
+            <LandingLink
+              href={`${landingPaths[language]}#download`}
+              className={className}
+            >
+              {content}
+            </LandingLink>
+          ),
+      }}
+    />
+  )
+}
+
+/**
  * Brand and menu on the left; on the right the one action, the language and
  * the appearance. The menu's links sit in the bar on wide screens and behind
- * a menu button on narrow ones. The header's button is the page's main way
- * in, as the hero's is: the store on Android, the app elsewhere (landing/0016).
+ * a menu button on narrow ones.
  */
 export function LandingHeader({
   document,
@@ -122,7 +183,6 @@ export function LandingHeader({
 }) {
   const t = landingT(language)
   const links = menuLinks(document, language)
-  const [recommended] = nativeWayIns
 
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md">
@@ -161,39 +221,7 @@ export function LandingHeader({
         </nav>
 
         <div className="flex items-center gap-1">
-          {/* The main way in: the store on Android, else the app, a plain
-              link to another document (landing/0003, landing/0016). */}
-          <MainWayInLink
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "mr-2 rounded-full px-4 font-semibold has-data-[icon=inline-start]:pl-3.5"
-            )}
-            native={
-              recommended === undefined
-                ? undefined
-                : {
-                    option: { ...recommended, label: t(recommended.label) },
-                    content: (
-                      <>
-                        <DownloadIcon
-                          aria-hidden="true"
-                          data-icon="inline-start"
-                        />
-                        {t("landing.cta.download")}
-                      </>
-                    ),
-                  }
-            }
-            web={{
-              href: landingAppEntryUrl(language),
-              content: (
-                <>
-                  <PlayIcon aria-hidden="true" data-icon="inline-start" />
-                  {t("landing.cta.startShort")}
-                </>
-              ),
-            }}
-          />
+          <HeaderWayIn language={language} />
 
           <MobileMenu
             label={t("landing.menu.label")}

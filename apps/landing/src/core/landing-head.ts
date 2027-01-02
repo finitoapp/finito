@@ -114,7 +114,7 @@ export const landingIcons = {
  * (landing/0002): the title and description, the canonical address and its
  * languages with Czech as `x-default` (landing/0004), the share card, the
  * app's icon and, where the landing shares its origin, its manifest
- * (landing/0016).
+ * (landing/0032).
  */
 export function documentMetadata(
   document: LandingDocument,
@@ -159,7 +159,7 @@ export function documentMetadata(
     twitter: { card: "summary_large_image" },
     icons: landingIcons,
     // The app's own manifest, so the browser can install it from its menu
-    // (landing/0016), where the landing shares its origin (landing/0013).
+    // (landing/0032), where the landing shares its origin (landing/0013).
     ...(installsFromLanding ? { manifest: "/manifest.webmanifest" } : {}),
   }
 }

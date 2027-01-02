@@ -15,6 +15,7 @@ import type { ReactNode } from "react"
 import { landingT } from "@/core/landing-copy.ts"
 import {
   landingAppEntryUrl,
+  landingInstallUrl,
   landingPaths,
   nativeWayIns,
 } from "@/core/landing-site.ts"
@@ -25,11 +26,11 @@ import {
   helpShotUrls,
 } from "@/features/help/help-guides.ts"
 import { fillHelp, HelpText } from "@/features/help/help-text.tsx"
+import type { InstallDevice } from "@/features/landing/install-device.ts"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
 import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import {
   type StartContent,
-  type StartDevice,
   startContent,
 } from "@/features/start/start-content.ts"
 import {
@@ -212,7 +213,7 @@ function InstallVisual({
   language,
   content,
   device,
-}: PageProps & { readonly device: StartDevice }) {
+}: PageProps & { readonly device: InstallDevice }) {
   const fill = fillHelp(language)
   if (device === "pc") {
     return (
@@ -302,8 +303,8 @@ function InstallVisual({
 
 /** Each device's piece of the install section, the island showing the chosen one's. */
 const byDevice = <T,>(
-  value: (device: StartDevice) => T
-): Readonly<Record<StartDevice, T>> => ({
+  value: (device: InstallDevice) => T
+): Readonly<Record<InstallDevice, T>> => ({
   android: value("android"),
   ios: value("ios"),
   pc: value("pc"),
@@ -356,7 +357,7 @@ function Install({ language, content }: PageProps) {
               ? undefined
               : { ...store, label: t(store.label) }
           }
-          web={landingAppEntryUrl(language)}
+          web={landingInstallUrl(language) ?? landingAppEntryUrl(language)}
           labels={byDevice((device) => fill(install.devices[device].action))}
         />
         <span className="text-sm font-semibold text-muted-foreground">

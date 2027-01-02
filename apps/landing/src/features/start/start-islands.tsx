@@ -19,12 +19,13 @@ import {
   useState,
 } from "react"
 import { z } from "zod"
-import { percent } from "@/features/landing/landing-parts.tsx"
 import {
+  type InstallDevice,
   type NativeWayIn,
   nativeLinkProps,
-} from "@/features/landing/landing-ways-in.tsx"
-import type { StartDevice } from "@/features/start/start-content.ts"
+} from "@/features/landing/install-device.ts"
+import { percent } from "@/features/landing/landing-parts.tsx"
+import { DevicePicker } from "@/features/landing/landing-ways-in.tsx"
 import {
   initialPaymentDemo,
   type PaymentDemo,
@@ -63,8 +64,8 @@ const ProgressJson = jsonCodec(z.array(z.enum(startSections)))
 interface StartState {
   readonly done: ReadonlyArray<StartSection>
   readonly mark: (section: StartSection, done: boolean) => void
-  readonly device: StartDevice
-  readonly setDevice: (device: StartDevice) => void
+  readonly device: InstallDevice
+  readonly setDevice: (device: InstallDevice) => void
   /** The setup step shown, and the phone it shows on. */
   readonly step: number
   readonly showStep: (index: number) => void
@@ -116,7 +117,7 @@ export function StartProvider({
       // Storage blocked: the ticks last until the page is left.
     }
   }
-  const [device, setDevice] = useState<StartDevice>("android")
+  const [device, setDevice] = useState<InstallDevice>("android")
   const [step, setStep] = useState(0)
   const setupPhone = useRef<HTMLDivElement>(null)
   // On a phone the screenshot sits below the steps, out of sight.
@@ -303,43 +304,24 @@ export function StartDoneRow({
   )
 }
 
-const devices = [
-  "android",
-  "ios",
-  "pc",
-] as const satisfies ReadonlyArray<StartDevice>
-
 /** The switch between the devices to install on. */
 export function StartDevicePicker({
   label,
   names,
 }: {
   readonly label: string
-  readonly names: Readonly<Record<StartDevice, string>>
+  readonly names: Readonly<Record<InstallDevice, string>>
 }) {
   const { device, setDevice } = useStart()
   return (
-    <fieldset
-      aria-label={label}
-      className="flex flex-wrap gap-1.5 self-start rounded-[26px] bg-muted p-[5px]"
-    >
-      {devices.map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={option === device}
-          onClick={() => setDevice(option)}
-          className={cn(
-            "h-11 rounded-full px-[18px] text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-            option === device
-              ? "bg-card text-foreground shadow-[0_1px_3px_rgb(38_43_54/0.18)]"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {names[option]}
-        </button>
-      ))}
-    </fieldset>
+    <div className="flex">
+      <DevicePicker
+        label={label}
+        names={names}
+        device={device}
+        onPick={setDevice}
+      />
+    </div>
   )
 }
 
@@ -347,7 +329,7 @@ export function StartDevicePicker({
 export function StartForDevice({
   nodes,
 }: {
-  readonly nodes: Readonly<Record<StartDevice, ReactNode>>
+  readonly nodes: Readonly<Record<InstallDevice, ReactNode>>
 }) {
   return nodes[useStart().device]
 }
@@ -358,10 +340,10 @@ export function StartInstallAction({
   web,
   labels,
 }: {
-  /** The first place the native app comes from (landing/0016). */
+  /** The first place the native app comes from (landing/0032). */
   readonly native?: NativeWayIn
   readonly web: string
-  readonly labels: Readonly<Record<StartDevice, string>>
+  readonly labels: Readonly<Record<InstallDevice, string>>
 }) {
   const { device } = useStart()
   const action =

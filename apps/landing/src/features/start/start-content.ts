@@ -1,10 +1,9 @@
 import type { ShotName } from "@payky/doc-mockups/compose-mockup"
 import type { HelpSlug } from "@/features/help/help-guide.ts"
 import { appLabels, appTexts } from "@/features/help/help-guide.ts"
+import type { InstallDevice } from "@/features/landing/install-device.ts"
 import type { ScreenBox, StartSection } from "@/features/start/start-demo.ts"
 import type { Language } from "@/i18n/resources.ts"
-
-export type StartDevice = "android" | "ios" | "pc"
 
 /**
  * The page's text: brand and host placeholders as the landing's copy has
@@ -33,7 +32,7 @@ export interface StartContent {
     readonly devicesLabel: string
     readonly devices: Readonly<
       Record<
-        StartDevice,
+        InstallDevice,
         {
           readonly name: string
           readonly steps: ReadonlyArray<string>
@@ -199,19 +198,19 @@ export const startContent: Readonly<Record<Language, StartContent>> = {
         ios: {
           name: "iPhone a iPad",
           steps: [
-            "V Safari otevřete {appHost}.",
-            "Klepněte na Sdílet, čtvereček se šipkou.",
-            "Vyberte Přidat na plochu.",
+            "Na iPhonu otevřete {siteHost} a klepněte na Nainstalovat.",
+            "Klepněte na Sdílet, čtvereček se šipkou. Na novějším iPhonu je pod třemi tečkami.",
+            "Vyberte Přidat na plochu a potvrďte Přidat.",
           ],
-          action: "Otevřít {appHost}",
+          action: "Otevřít průvodce instalací",
         },
         pc: {
           name: "Počítač",
           steps: [
-            "V prohlížeči otevřete {appHost}.",
-            "V Chrome nebo Edge ho můžete nainstalovat ikonou v adresním řádku.",
+            "Na počítači otevřete {siteHost} a klikněte na Nainstalovat.",
+            "V Chrome a Edge potvrďte dialog. V Safari na Macu vyberte Soubor a Přidat do Docku.",
           ],
-          action: "Otevřít {appHost}",
+          action: "Nainstalovat do počítače",
         },
       },
       sameAccount: "Všude otevřete stejný účet.",
@@ -381,19 +380,19 @@ export const startContent: Readonly<Record<Language, StartContent>> = {
         ios: {
           name: "iPhone a iPad",
           steps: [
-            "V Safari otvorte {appHost}.",
-            "Ťuknite na Zdieľať, štvorček so šípkou.",
-            "Vyberte Pridať na plochu.",
+            "Na iPhone otvorte {siteHost} a ťuknite na Nainštalovať.",
+            "Ťuknite na Zdieľať, štvorček so šípkou. Na novšom iPhone je pod tromi bodkami.",
+            "Vyberte Pridať na plochu a potvrďte Pridať.",
           ],
-          action: "Otvoriť {appHost}",
+          action: "Otvoriť sprievodcu inštaláciou",
         },
         pc: {
           name: "Počítač",
           steps: [
-            "V prehliadači otvorte {appHost}.",
-            "V Chrome alebo Edge ho môžete nainštalovať ikonou v paneli s adresou.",
+            "Na počítači otvorte {siteHost} a kliknite na Nainštalovať.",
+            "V Chrome a Edge potvrďte dialóg. V Safari na Macu vyberte Súbor a Pridať do Docku.",
           ],
-          action: "Otvoriť {appHost}",
+          action: "Nainštalovať do počítača",
         },
       },
       sameAccount: "Všade otvoríte rovnaký účet.",
@@ -563,19 +562,19 @@ export const startContent: Readonly<Record<Language, StartContent>> = {
         ios: {
           name: "iPhone and iPad",
           steps: [
-            "Open {appHost} in Safari.",
-            "Tap Share, the square with an arrow.",
-            "Choose Add to Home Screen.",
+            "Open {siteHost} on your iPhone and tap Install.",
+            "Tap Share, the square with an arrow. On a newer iPhone it is under the three dots.",
+            "Choose Add to Home Screen and confirm with Add.",
           ],
-          action: "Open {appHost}",
+          action: "Open the install guide",
         },
         pc: {
           name: "Computer",
           steps: [
-            "Open {appHost} in your browser.",
-            "Chrome and Edge can install it from the icon in the address bar.",
+            "Open {siteHost} on your computer and click Install.",
+            "In Chrome and Edge, confirm the dialog. In Safari on a Mac, choose File and Add to Dock.",
           ],
-          action: "Open {appHost}",
+          action: "Install on this computer",
         },
       },
       sameAccount: "Everywhere you open the same account.",

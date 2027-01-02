@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Finito",
   "short_name": "Finito",
   "description": "Local-first point-of-sale terminal for Bitcoin-native sales.",

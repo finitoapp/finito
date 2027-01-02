@@ -13,7 +13,7 @@ export const landingViewport: Viewport = { themeColor: "#00C245" }
 /**
  * An app added to the home screen can start at the page it was added from
  * rather than at the manifest's start URL, as iOS has done; installed, it
- * belongs in the app, in this page's language (landing/0016). Before the
+ * belongs in the app, in this page's language (landing/0032). Before the
  * page paints, so nothing of it shows.
  */
 const installedAppRedirect = (language: Language) =>

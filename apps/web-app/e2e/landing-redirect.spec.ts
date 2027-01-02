@@ -10,7 +10,7 @@ const webAppLink = (page: Page, language: "cs" | "en" | "sk") =>
     exact: true,
   })
 
-/** Makes the page see an Android phone (landing/0016). */
+/** Makes the page see an Android phone (landing/0032). */
 const pretendAndroid = `
   Object.defineProperty(navigator, "userAgent", {
     get: () => "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36",

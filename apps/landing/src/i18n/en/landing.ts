@@ -298,6 +298,66 @@ export const enLanding = {
   "landing.hero.title": "Paying by QR code costs nothing.",
   "landing.hero.titleAccent": "costs nothing",
   "landing.language.label": "Language",
+  "landing.install.android.apk.body":
+    "Only when nothing else works. You download bigger new versions yourself.",
+  "landing.install.android.apk.title": "APK file from GitHub",
+  "landing.install.android.noPlay": "No Google Play?",
+  "landing.install.android.play": "Get it on Google Play",
+  "landing.install.android.play.body":
+    "The easiest way. {appName} then updates itself.",
+  "landing.install.android.play.hint": "For Android phones and tablets.",
+  "landing.install.android.qr.body":
+    "Scan the code with your camera and Google Play opens.",
+  "landing.install.android.qr.title": "Get it straight on your phone",
+  "landing.install.android.title":
+    "An Android phone, tablet or payment terminal",
+  "landing.install.android.zapstore.body":
+    "An app store that needs no Google account.",
+  "landing.install.cards":
+    "Only the Android app takes card payments through a terminal.",
+  "landing.install.cta": "Install",
+  "landing.install.device.android": "Android",
+  "landing.install.device.ios": "iPhone and iPad",
+  "landing.install.device.pc": "Computer",
+  "landing.install.ios.action": "Install on iPhone",
+  "landing.install.ios.action.body":
+    "Opens a guide that shows you where to tap.",
+  "landing.install.ios.action.hint":
+    "No App Store needed. We show you where to tap.",
+  "landing.install.ios.add.body": "Can't see it? Scroll the list down.",
+  "landing.install.ios.add.title": "Choose Add to Home Screen",
+  "landing.install.ios.body":
+    "{appName} is not in the App Store. It installs straight from the browser and works like any other app on your home screen.",
+  "landing.install.ios.confirm.body":
+    "From then on, open {appName} by its icon.",
+  "landing.install.ios.confirm.title": "Confirm with Add",
+  "landing.install.ios.qr.body":
+    "Scan the code with your camera. The guide points at the button to tap.",
+  "landing.install.ios.qr.title": "Open the guide on your iPhone",
+  "landing.install.ios.share.body":
+    "On a newer iPhone it is under the three dots.",
+  "landing.install.ios.share.title": "Tap Share",
+  "landing.install.otherWay": "Another way to install",
+  "landing.install.pc.action": "Install on this computer",
+  "landing.install.pc.action.body":
+    "In Chrome and Edge you confirm one dialog. In Safari on a Mac you choose File and Add to Dock.",
+  "landing.install.pc.body":
+    "Handy at the counter and for managing items. It opens the same account as your phone.",
+  "landing.install.pc.cta": "Install {appName}",
+  "landing.install.pc.image.alt":
+    "{appName} on a computer: items and an open bill",
+  "landing.install.pc.phone.body":
+    "On your computer, open {siteHost} and choose Install.",
+  "landing.install.pc.title": "A Mac, or a Windows or Linux computer",
+  "landing.install.qr.alt": "QR code for installing on a phone",
+  "landing.install.qr.body":
+    "Scan the code. Android opens Google Play, an iPhone the install guide.",
+  "landing.install.qr.title": "Straight to your phone",
+  "landing.install.question": "What will you sell on?",
+  "landing.install.title": "Install {appName}",
+  "landing.install.try": "Just try it in the browser",
+  "landing.install.web.link": "Start {appName} in the browser",
+  "landing.install.web.question": "Don't want to install anything?",
   "landing.meta.description":
     "Accept QR code payments with no fees and no contract. Money goes by bank transfer straight to your account. An open source till with table bills, cash and EET.",
   "landing.meta.title":

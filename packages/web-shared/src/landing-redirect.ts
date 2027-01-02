@@ -121,7 +121,7 @@ export function markAppEntered(): void {
   try {
     localStorage.setItem(appEnteredStorageKey, "1")
     // Onboarding has its language by now; a language picked there must not
-    // be undone by the installed app's next start (landing/0016).
+    // be undone by the installed app's next start (landing/0032).
     localStorage.removeItem(installLanguageStorageKey)
   } catch {
     // Same as above.
@@ -164,7 +164,7 @@ export function rememberLandingLanguage(language: Language): void {
 
 /**
  * Kept when the app is installed from the landing page, whose start URL
- * cannot carry the page's language (landing/0016). Storage blocked, the
+ * cannot carry the page's language (landing/0032). Storage blocked, the
  * installed app starts in the browser's language.
  */
 export function rememberInstallLanguage(language: Language): void {

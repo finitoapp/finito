@@ -887,6 +887,26 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/onboarding/install-page.tsx",
+    web: [],
+    status: "matched",
+    note: "Android has the app installed already, so the PWA's install guide leads home.",
+  },
+  {
+    native: "src/features/onboarding/install-page.web.tsx",
+    web: [],
+    status: "matched",
+    note: "Finito only: the PWA's install guide, which its landing opens (landing/0032).",
+    allowedDifferences: {
+      Alert: "Warns that an account made in the browser stays there.",
+      AlertTitle: "The warning's title.",
+      AlertDescription: "The warning's detail.",
+      Button:
+        "Installs, opens Safari or the store, copies the link, or goes on in the browser.",
+      FadeHeader: "The language picker's bar, as onboarding has it.",
+    },
+  },
+  {
     native: "src/features/onboarding/welcome-step.tsx",
     web: ["apps/web-app/src/features/shared/account/account-type-choice.tsx"],
     status: "matched",
