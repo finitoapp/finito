@@ -1,14 +1,6 @@
 const { DEFAULT_SOURCE_SKIPS, SourceSkips } = require("expo/fingerprint")
 
 /**
- * A native module the app runs without, left out of the runtime so that one
- * update reaches v26.12.1, built before it, and the APKs that have it
- * (ota/0005). Remove this with `ignorePaths` and `fileHookTransform` at the
- * next change of the runtime, or before the module itself changes.
- */
-const optionalModule = "finito-password-manager"
-
-/**
  * The runtime version of over-the-air updates (ota/0002) hashes the native
  * side only. Every release bumps `version` and `android.versionCode`, so they
  * are skipped (the default preset already does; named here because the
@@ -26,23 +18,6 @@ module.exports = {
     SourceSkips.ExpoConfigExtraSection |
     SourceSkips.PackageJsonScriptsAll |
     SourceSkips.GitIgnore,
-  ignorePaths: [`modules/${optionalModule}/android/**/*`],
-  // The list of autolinked modules names it too.
-  fileHookTransform: (source, chunk) => {
-    if (
-      source.type !== "contents" ||
-      source.id !== "expoAutolinkingConfig:android" ||
-      chunk === null
-    )
-      return chunk
-    const config = JSON.parse(chunk.toString())
-    return JSON.stringify({
-      ...config,
-      modules: config.modules.filter(
-        ({ packageName }) => packageName !== optionalModule
-      ),
-    })
-  },
   // The config names the certificate by path only; a new certificate changes
   // what the APK trusts, so it is a new runtime.
   extraSources: [

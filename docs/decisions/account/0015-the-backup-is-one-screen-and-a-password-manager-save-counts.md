@@ -84,8 +84,7 @@ not happen has no backup, and the app cannot tell. The APK and the PWA are
 different apps to a password manager, so an entry saved in one is not offered
 in the other until the domain vouches for the app (`assetlinks.json`). The
 password manager needs a native module, so an APK built before it, even with
-a newer over-the-air update, offers paper only; updates reach both
-(ota/0005).
+a newer over-the-air update, offers paper only.
 
 ## Enforced by
 
