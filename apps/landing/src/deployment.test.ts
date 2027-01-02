@@ -225,6 +225,34 @@ describe("landing deployment", () => {
     )
   })
 
+  test("leads the one address of the QR codes to each device's own way to install", () => {
+    const destinationFor = (source: string, userAgent: string) =>
+      landingConfig.redirects.find(
+        (redirect) =>
+          redirect.source === source &&
+          (!("has" in redirect) ||
+            (redirect.has ?? []).every(({ value }) =>
+              new RegExp(`^(?:${value})$`, "u").test(userAgent)
+            ))
+      )?.destination
+    const android = "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140.0"
+    const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)"
+    const computer = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0"
+
+    for (const [source, lang, section] of [
+      ["/app", "cs", "/#download"],
+      ["/:lang(en|sk)/app", ":lang", "/:lang#download"],
+    ] as const) {
+      expect(destinationFor(source, android)).toBe(
+        landingSites.finito.googlePlayUrl
+      )
+      expect(destinationFor(source, iphone)).toBe(
+        `${landingSites.finito.appOrigin}/install?lang=${lang}`
+      )
+      expect(destinationFor(source, computer)).toBe(section)
+    }
+  })
+
   test("caches the build's assets for a year, as their names change with their content", () => {
     for (const source of ["/_next/static/(.*)", "/landing/_next/static/(.*)"]) {
       expect(landingConfig.headers).toContainEqual({

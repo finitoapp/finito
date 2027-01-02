@@ -118,6 +118,52 @@ export const enOnboarding = {
   "accountTransfer.target.warning.description":
     "Only scan a code from your own device that you are looking at right now. A code from someone else would put their account on this device, and payments you take would go to them.",
   "accountTransfer.target.warning.title": "Only your own device",
+  "installGuide.account.description":
+    "One made in the browser does not move there by itself.",
+  "installGuide.account.title": "Set your account up in the installed app",
+  "installGuide.android.action": "Get it on Google Play",
+  "installGuide.android.description":
+    "On Android, get the app from Google Play. It then updates itself.",
+  "installGuide.continue": "Continue in the browser",
+  "installGuide.copyLink": "Copy the link",
+  "installGuide.dock.account.title":
+    "Set your account up in the app from the Dock",
+  "installGuide.dock.description":
+    "Open File in the menu bar and choose Add to Dock. {appName} then runs in a window of its own.",
+  "installGuide.dock.title": "Add {appName} to the Dock",
+  "installGuide.inApp.description":
+    "The link opened inside another app, which cannot add it to the home screen. The guide goes on in Safari.",
+  "installGuide.inApp.help":
+    "Nothing opened? Copy the link and paste it into Safari.",
+  "installGuide.inApp.open": "Open in Safari",
+  "installGuide.inApp.title": "Open {appName} in Safari",
+  "installGuide.installed.description":
+    "From now on, open it by its icon among your apps.",
+  "installGuide.installed.title": "{appName} is installed",
+  "installGuide.intro":
+    "{appName} is not in the App Store: on an iPhone it installs straight from the browser. It then works like any other app.",
+  "installGuide.pointer": "Start here",
+  "installGuide.prompt.action": "Install",
+  "installGuide.prompt.description":
+    "The browser asks once and {appName} opens in a window of its own.",
+  "installGuide.prompt.manual":
+    "Click the install icon in the address bar, or choose Install in the browser's menu.",
+  "installGuide.prompt.title": "Install {appName}",
+  "installGuide.step.add.description": "Can't see it? Scroll the list down.",
+  "installGuide.step.add.title": "Choose Add to Home Screen",
+  "installGuide.step.confirm.description":
+    "From then on, open {appName} by its icon.",
+  "installGuide.step.confirm.title": "Confirm with Add",
+  "installGuide.step.menu.description": "and Share in the menu.",
+  "installGuide.step.menu.title": "Tap the three dots at the bottom right",
+  "installGuide.step.share.description":
+    "The square with an arrow pointing up.",
+  "installGuide.step.shareBottom.title": "Tap Share at the bottom center",
+  "installGuide.step.shareMenu.title": "Tap Share in the browser's menu",
+  "installGuide.step.shareTop.title": "Tap Share at the top right",
+  "installGuide.title": "Add {appName} to your home screen",
+  "installGuide.unsupported.description":
+    "This browser cannot install apps. Open the link in Chrome or Edge, or in Safari on a Mac.",
   "onboarding.accountChoice.description":
     "Create a new account or open one you already use.",
   "accountChoice.new.description":

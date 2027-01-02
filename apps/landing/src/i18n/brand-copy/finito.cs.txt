@@ -114,6 +114,30 @@ finito.fit
 landing.hero.subtitle
 Vás ani vaše zákazníky. Finito promění telefon v platební terminál: zákazník naskenuje kód a zaplatí převodem rovnou na váš účet. Bez poplatků, bez smlouvy a bez dalšího zařízení.
 
+landing.install.android.play.body
+Nejjednodušší cesta. Finito se pak aktualizuje samo.
+
+landing.install.ios.body
+Finito není v App Storu. Instaluje se rovnou z prohlížeče a na ploše se chová jako každá jiná aplikace.
+
+landing.install.ios.confirm.body
+Finito pak otevírejte ikonou na ploše.
+
+landing.install.pc.cta
+Nainstalovat Finito
+
+landing.install.pc.image.alt
+Finito na počítači: položky a otevřený účet
+
+landing.install.pc.phone.body
+Na počítači otevřete finito.fit a zvolte Nainstalovat.
+
+landing.install.title
+Nainstalujte si Finito
+
+landing.install.web.link
+Spustit Finito v prohlížeči
+
 landing.meta.title
 Finito – svobodná pokladna v mobilu, QR platby a EET
 

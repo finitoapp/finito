@@ -121,6 +121,51 @@ export const viOnboarding = {
   "accountTransfer.target.warning.description":
     "Chỉ quét mã từ thiết bị của chính bạn mà bạn đang nhìn thấy. Mã của người khác sẽ đưa tài khoản của họ vào thiết bị này, và tiền bạn thu sẽ về họ.",
   "accountTransfer.target.warning.title": "Chỉ thiết bị của chính bạn",
+  "installGuide.account.description":
+    "Tài khoản tạo trong trình duyệt không tự chuyển sang đó.",
+  "installGuide.account.title": "Chỉ tạo tài khoản trong ứng dụng đã cài",
+  "installGuide.android.action": "Tải từ Google Play",
+  "installGuide.android.description":
+    "Trên Android, hãy tải ứng dụng từ Google Play. Ứng dụng sẽ tự cập nhật.",
+  "installGuide.continue": "Tiếp tục trong trình duyệt",
+  "installGuide.copyLink": "Sao chép liên kết",
+  "installGuide.dock.account.title": "Chỉ tạo tài khoản trong ứng dụng từ Dock",
+  "installGuide.dock.description":
+    "Mở Tệp trên thanh menu và chọn Thêm vào Dock. {appName} sẽ chạy trong cửa sổ riêng.",
+  "installGuide.dock.title": "Thêm {appName} vào Dock",
+  "installGuide.inApp.description":
+    "Liên kết đã mở bên trong một ứng dụng khác, nơi không thể thêm vào màn hình chính. Hãy tiếp tục hướng dẫn trong Safari.",
+  "installGuide.inApp.help":
+    "Không có gì mở ra? Hãy sao chép liên kết và dán vào Safari.",
+  "installGuide.inApp.open": "Mở trong Safari",
+  "installGuide.inApp.title": "Mở {appName} trong Safari",
+  "installGuide.installed.description":
+    "Từ giờ hãy mở bằng biểu tượng trong danh sách ứng dụng.",
+  "installGuide.installed.title": "Đã cài đặt {appName}",
+  "installGuide.intro":
+    "{appName} không có trên App Store, trên iPhone bạn cài thẳng từ trình duyệt. Sau đó ứng dụng hoạt động như mọi ứng dụng khác.",
+  "installGuide.pointer": "Bắt đầu ở đây",
+  "installGuide.prompt.action": "Cài đặt",
+  "installGuide.prompt.description":
+    "Trình duyệt sẽ hỏi một lần và {appName} mở trong cửa sổ riêng.",
+  "installGuide.prompt.manual":
+    "Nhấp vào biểu tượng cài đặt trên thanh địa chỉ, hoặc chọn Cài đặt trong menu trình duyệt.",
+  "installGuide.prompt.title": "Cài đặt {appName}",
+  "installGuide.step.add.description": "Không thấy? Hãy cuộn danh sách xuống.",
+  "installGuide.step.add.title": "Chọn Thêm vào MH chính",
+  "installGuide.step.confirm.description":
+    "Từ đó, hãy mở {appName} bằng biểu tượng trên màn hình chính.",
+  "installGuide.step.confirm.title": "Xác nhận bằng nút Thêm",
+  "installGuide.step.menu.description": "rồi chọn Chia sẻ trong menu.",
+  "installGuide.step.menu.title": "Chạm vào dấu ba chấm ở góc dưới bên phải",
+  "installGuide.step.share.description": "Hình vuông có mũi tên hướng lên.",
+  "installGuide.step.shareBottom.title": "Chạm vào Chia sẻ ở giữa phía dưới",
+  "installGuide.step.shareMenu.title":
+    "Chạm vào Chia sẻ trong menu trình duyệt",
+  "installGuide.step.shareTop.title": "Chạm vào Chia sẻ ở góc trên bên phải",
+  "installGuide.title": "Thêm {appName} vào màn hình chính",
+  "installGuide.unsupported.description":
+    "Trình duyệt này không cài được ứng dụng. Hãy mở liên kết bằng Chrome hoặc Edge, trên Mac bằng Safari.",
   "onboarding.accountChoice.description":
     "Tạo tài khoản mới hoặc mở tài khoản bạn đang dùng.",
   "accountChoice.new.description":

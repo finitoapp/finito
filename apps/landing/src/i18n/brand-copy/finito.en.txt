@@ -117,6 +117,30 @@ finito.fit
 landing.hero.subtitle
 Not you, not your customers. Finito turns your phone into a payment terminal: the customer scans a code and pays by bank transfer straight to your account. No fees, no contract, no hardware.
 
+landing.install.android.play.body
+The easiest way. Finito then updates itself.
+
+landing.install.ios.body
+Finito is not in the App Store. It installs straight from the browser and works like any other app on your home screen.
+
+landing.install.ios.confirm.body
+From then on, open Finito by its icon.
+
+landing.install.pc.cta
+Install Finito
+
+landing.install.pc.image.alt
+Finito on a computer: items and an open bill
+
+landing.install.pc.phone.body
+On your computer, open finito.fit and choose Install.
+
+landing.install.title
+Install Finito
+
+landing.install.web.link
+Start Finito in the browser
+
 landing.meta.title
 Finito – open source till on your phone, QR payments
 

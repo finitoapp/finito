@@ -1,6 +1,6 @@
 # 0016 The landing page's main way in follows the visitor's platform
 
-Status: accepted
+Status: superseded by landing/0032
 Date: 2026-11-19
 
 ## Context

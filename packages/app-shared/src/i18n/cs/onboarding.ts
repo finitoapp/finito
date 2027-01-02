@@ -120,6 +120,51 @@ export const csOnboarding = {
   "accountTransfer.target.warning.description":
     "Skenujte jen kód z vlastního zařízení, které máte právě před sebou. Kód od někoho jiného by sem přidal jeho účet a přijaté platby by šly jemu.",
   "accountTransfer.target.warning.title": "Jen vlastní zařízení",
+  "installGuide.account.description":
+    "Ten z prohlížeče se do ní sám nepřenese.",
+  "installGuide.account.title": "Účet si založte až v aplikaci z plochy",
+  "installGuide.android.action": "Stáhnout z Google Play",
+  "installGuide.android.description":
+    "Na Androidu si aplikaci stáhněte z Google Play. Aktualizuje se pak sama.",
+  "installGuide.continue": "Pokračovat v prohlížeči",
+  "installGuide.copyLink": "Zkopírovat odkaz",
+  "installGuide.dock.account.title": "Účet si založte až v aplikaci z Docku",
+  "installGuide.dock.description":
+    "V horní liště otevřete Soubor a vyberte Přidat do Docku. {appName} pak běží ve vlastním okně.",
+  "installGuide.dock.title": "Přidejte si {appName} do Docku",
+  "installGuide.inApp.description":
+    "Odkaz se otevřel uvnitř jiné aplikace a odtud ho na plochu přidat nejde. V Safari vás průvodce povede dál.",
+  "installGuide.inApp.help":
+    "Nic se neotevřelo? Zkopírujte odkaz a vložte ho do Safari.",
+  "installGuide.inApp.open": "Otevřít v Safari",
+  "installGuide.inApp.title": "Otevřete {appName} v Safari",
+  "installGuide.installed.description":
+    "Odteď ho otevírejte ikonou mezi aplikacemi.",
+  "installGuide.installed.title": "{appName} je nainstalované",
+  "installGuide.intro":
+    "{appName} není v App Storu, na iPhone se instaluje rovnou z prohlížeče. Chová se pak jako každá jiná aplikace.",
+  "installGuide.pointer": "Začněte tady",
+  "installGuide.prompt.action": "Nainstalovat",
+  "installGuide.prompt.description":
+    "Prohlížeč se jednou zeptá a {appName} se otevře ve vlastním okně.",
+  "installGuide.prompt.manual":
+    "Klikněte na ikonu instalace v adresním řádku, nebo v nabídce prohlížeče zvolte Nainstalovat.",
+  "installGuide.prompt.title": "Nainstalujte si {appName}",
+  "installGuide.step.add.description": "Nevidíte ji? Posuňte seznam dolů.",
+  "installGuide.step.add.title": "Vyberte Přidat na plochu",
+  "installGuide.step.confirm.description":
+    "{appName} pak otevírejte ikonou na ploše.",
+  "installGuide.step.confirm.title": "Potvrďte Přidat",
+  "installGuide.step.menu.description": "a v nabídce na Sdílet.",
+  "installGuide.step.menu.title": "Klepněte na tři tečky vpravo dole",
+  "installGuide.step.share.description": "Čtvereček se šipkou nahoru.",
+  "installGuide.step.shareBottom.title": "Klepněte na Sdílet dole uprostřed",
+  "installGuide.step.shareMenu.title":
+    "V nabídce prohlížeče klepněte na Sdílet",
+  "installGuide.step.shareTop.title": "Klepněte na Sdílet vpravo nahoře",
+  "installGuide.title": "Přidejte si {appName} na plochu",
+  "installGuide.unsupported.description":
+    "Tento prohlížeč aplikace instalovat neumí. Otevřete odkaz v Chrome nebo Edge, na Macu v Safari.",
   "onboarding.accountChoice.description":
     "Založte nový účet nebo otevřete ten, který už používáte.",
   "accountChoice.new.description":

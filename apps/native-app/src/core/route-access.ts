@@ -9,6 +9,7 @@ export type NativeRoutePath =
   | "/error"
   | "/e2e/:action"
   | "/onboarding"
+  | "/install"
   | "/restore-account"
   | "/bill"
   | "/payment/tip"
@@ -132,6 +133,8 @@ export const routeAccess = {
   // Like web's /onboarding, outside the gated `_terminal` layout: a fresh
   // account has no PIN yet.
   "/onboarding": "free",
+  // The PWA's install guide, shown before there is an account (landing/0032).
+  "/install": "free",
   // Like web's /restore-account, a sibling of /onboarding outside `_terminal`.
   "/restore-account": "free",
   // Like web's `_terminal/bill` (access/0002: the bill is `sell`).
@@ -372,6 +375,7 @@ export const requiredPermission = (pathname: string): Permission | null => {
  */
 const outsideTerminal: ReadonlyArray<NativeRoutePath> = [
   "/onboarding",
+  "/install",
   "/restore-account",
   "/error",
   "/e2e/:action",

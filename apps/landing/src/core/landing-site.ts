@@ -42,10 +42,29 @@ export const landingAppEntryUrl = (language: Language): string =>
     : new URL(landingAppEntryPath(language), landingSite.appOrigin).href
 
 /**
- * Whether the browser can install the app from the landing (landing/0016):
+ * Whether the browser can install the app from the landing (landing/0032):
  * only where the landing shares the app's origin and so its manifest.
  */
 export const installsFromLanding = landingSite.appOrigin === null
+
+/**
+ * The app's guide to installing the web app, in the page's language
+ * (landing/0032). It runs on the app's origin, as a browser installs the page
+ * it shows; `null` where the landing is that origin and the browser installs
+ * from it.
+ */
+export const landingInstallUrl = (language: Language): string | null =>
+  landingSite.appOrigin === null
+    ? null
+    : new URL(`/install?lang=${language}`, landingSite.appOrigin).href
+
+/**
+ * The one address for a QR code or a leaflet, which `vercel.json` redirects
+ * by the device that opens it (landing/0032): Google Play on Android, the
+ * install guide on an iPhone, the download section elsewhere.
+ */
+export const landingInstallAddress = (language: Language): string =>
+  `${landingSite.siteUrl}${language === "cs" ? "" : `/${language}`}/app`
 
 /**
  * The origin of the app's API the contact form calls, `null` where it is the
@@ -84,7 +103,7 @@ const nativeWayInSources: ReadonlyArray<{
 
 /**
  * Where the native app comes from, in order: the stores the brand's app is
- * listed in, then the newest APK (landing/0016). The first is the one an
+ * listed in, then the newest APK (landing/0032). The first is the one an
  * Android visitor is sent to.
  */
 export const nativeWayIns = nativeWayInSources.flatMap((source) =>

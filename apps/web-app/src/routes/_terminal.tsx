@@ -134,7 +134,7 @@ function NotOnboarded() {
         window.location.replace(landingPaths[preferredLandingLanguage()])
       } else {
         // An app installed from the landing page starts in its language
-        // (landing/0016).
+        // (landing/0032).
         const lang = environment.installedPwa
           ? readInstallLanguage()
           : undefined
